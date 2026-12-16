@@ -1,0 +1,43 @@
+{
+  "agents": [
+    "../agents/voir.json"
+  ],
+  "candidates": [
+    {
+      "agents": [
+        "../agents/voir.json"
+      ],
+      "description": "Baseline candidate generated from a code-first Omega workflow.",
+      "id": "voir-workflow-baseline",
+      "metadata": {
+        "omega": {
+          "framework": {
+            "bundleId": "voir-framework",
+            "role": "baseline",
+            "workflowId": "voir-workflow"
+          }
+        }
+      },
+      "workflow": "../workflows/voir-workflow.json"
+    }
+  ],
+  "constraints": {
+    "maxFailedSuites": 0,
+    "minImprovement": 0,
+    "minScore": 1,
+    "requireAllPassed": true
+  },
+  "id": "voir-framework-voir-workflow-workflow-optimization",
+  "metadata": {
+    "omega": {
+      "framework": {
+        "bundleId": "voir-framework",
+        "optimizer": "workflow",
+        "workflowId": "voir-workflow"
+      }
+    }
+  },
+  "workflowEvalSuites": [
+    "../workflow-evals/voir-framework-voir-workflow-workflow-eval.json"
+  ]
+}

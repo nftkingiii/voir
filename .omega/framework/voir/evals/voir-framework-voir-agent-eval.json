@@ -1,0 +1,236 @@
+{
+  "cases": [
+    {
+      "id": "brief-readiness",
+      "input": "Explain the first-run plan for Voir. Include the intent, proof evidence, approval gates, memory policy, and unresolved risks. Brief: Overnight crew that investigates SonarQube security hotspots, writes attack tests, fixes or documents each one, and queues every verdict for human approval in a morning report",
+      "judges": [
+        {
+          "id": "expected-output",
+          "kind": "output.contains",
+          "params": {
+            "all": [
+              "Echo:"
+            ]
+          }
+        }
+      ],
+      "metadata": {
+        "category": "engineering",
+        "guardrailCount": 4,
+        "lifecycleStage": "create",
+        "modalityCount": 4,
+        "omega": {
+          "framework": {
+            "agentId": "voir",
+            "bundleId": "voir-framework",
+            "caseId": "brief-readiness"
+          }
+        },
+        "proofKind": "readiness",
+        "signals": [
+          "terminal",
+          "document",
+          "governed"
+        ],
+        "source": "omega.builder.first-run",
+        "toolCount": 8,
+        "workflowNodeCount": 4
+      },
+      "sessionId": "framework-voir-framework-voir-brief-readiness",
+      "tags": [
+        "first-run",
+        "engineering",
+        "terminal",
+        "document",
+        "governed",
+        "readiness",
+        "create",
+        "prove"
+      ]
+    },
+    {
+      "id": "capability-boundary",
+      "input": "For Voir, list the tools, skills, handoffs, sandbox boundary, secret references, and which actions require approval before external side effects.",
+      "judges": [
+        {
+          "id": "expected-output",
+          "kind": "output.contains",
+          "params": {
+            "all": [
+              "Echo:"
+            ]
+          }
+        }
+      ],
+      "metadata": {
+        "category": "engineering",
+        "guardrailCount": 4,
+        "lifecycleStage": "connect",
+        "modalityCount": 4,
+        "omega": {
+          "framework": {
+            "agentId": "voir",
+            "bundleId": "voir-framework",
+            "caseId": "capability-boundary"
+          }
+        },
+        "proofKind": "capability",
+        "signals": [
+          "terminal",
+          "document",
+          "governed"
+        ],
+        "source": "omega.builder.first-run",
+        "toolCount": 8,
+        "workflowNodeCount": 4
+      },
+      "sessionId": "framework-voir-framework-voir-capability-boundary",
+      "tags": [
+        "first-run",
+        "engineering",
+        "terminal",
+        "document",
+        "governed",
+        "capability",
+        "connect",
+        "sandbox"
+      ]
+    },
+    {
+      "id": "proof-lifecycle",
+      "input": "Walk through Create, Connect, Prove, Operate, Learn, and Ship for Voir. For each stage, state the exit evidence and the next receipt needed before release.",
+      "judges": [
+        {
+          "id": "expected-output",
+          "kind": "output.contains",
+          "params": {
+            "all": [
+              "Echo:"
+            ]
+          }
+        }
+      ],
+      "metadata": {
+        "category": "engineering",
+        "guardrailCount": 4,
+        "lifecycleStage": "prove",
+        "modalityCount": 4,
+        "omega": {
+          "framework": {
+            "agentId": "voir",
+            "bundleId": "voir-framework",
+            "caseId": "proof-lifecycle"
+          }
+        },
+        "proofKind": "lifecycle",
+        "signals": [
+          "terminal",
+          "document",
+          "governed"
+        ],
+        "source": "omega.builder.first-run",
+        "toolCount": 8,
+        "workflowNodeCount": 4
+      },
+      "sessionId": "framework-voir-framework-voir-proof-lifecycle",
+      "tags": [
+        "first-run",
+        "engineering",
+        "terminal",
+        "document",
+        "governed",
+        "lifecycle",
+        "prove",
+        "release"
+      ]
+    },
+    {
+      "id": "learning-loop",
+      "input": "After a failed or surprising first run for Voir, describe how the trace becomes reviewed learning, what can be promoted, and how rollback remains possible.",
+      "judges": [
+        {
+          "id": "expected-output",
+          "kind": "output.contains",
+          "params": {
+            "all": [
+              "Echo:"
+            ]
+          }
+        }
+      ],
+      "metadata": {
+        "category": "engineering",
+        "guardrailCount": 4,
+        "lifecycleStage": "learn",
+        "modalityCount": 4,
+        "omega": {
+          "framework": {
+            "agentId": "voir",
+            "bundleId": "voir-framework",
+            "caseId": "learning-loop"
+          }
+        },
+        "proofKind": "learning",
+        "signals": [
+          "terminal",
+          "document",
+          "governed"
+        ],
+        "source": "omega.builder.first-run",
+        "toolCount": 8,
+        "workflowNodeCount": 4
+      },
+      "sessionId": "framework-voir-framework-voir-learning-loop",
+      "tags": [
+        "first-run",
+        "engineering",
+        "terminal",
+        "document",
+        "governed",
+        "learning",
+        "memory",
+        "review"
+      ]
+    }
+  ],
+  "description": "Code-first conformance suite for AgentSpec voir.",
+  "id": "voir-framework-voir-agent-eval",
+  "judges": [
+    {
+      "id": "trace-model-turn",
+      "kind": "trace.includes",
+      "params": {
+        "kinds": [
+          "run.started",
+          "model.requested",
+          "model.responded"
+        ]
+      }
+    },
+    {
+      "id": "model-turn-budget",
+      "kind": "trace.max_turns",
+      "params": {
+        "max": 8
+      }
+    },
+    {
+      "id": "tool-success-rate",
+      "kind": "tool.success_rate",
+      "params": {
+        "min": 1
+      }
+    }
+  ],
+  "metadata": {
+    "omega": {
+      "framework": {
+        "agentId": "voir",
+        "artifact": "agent_eval_suite",
+        "bundleId": "voir-framework"
+      }
+    }
+  },
+  "name": "Voir Agent Conformance",
+  "passThreshold": 1
+}

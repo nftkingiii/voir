@@ -1,0 +1,13 @@
+.omega/*
+!.omega/first-run.json
+!.omega/first-run-evidence.json
+!.omega/framework/
+node_modules/
+dist/
+.env
+
+# Internal hackathon files (kept local)
+PROJECT_STATE.md
+HACK_EVENT_GATE.json
+SOURCES.md
+runs/scratch/

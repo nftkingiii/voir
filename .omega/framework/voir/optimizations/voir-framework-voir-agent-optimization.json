@@ -1,0 +1,38 @@
+{
+  "candidates": [
+    {
+      "description": "Baseline candidate generated from a code-first Omega agent.",
+      "id": "voir-baseline",
+      "metadata": {
+        "omega": {
+          "framework": {
+            "agentId": "voir",
+            "bundleId": "voir-framework",
+            "role": "baseline"
+          }
+        }
+      },
+      "spec": "../agents/voir.json"
+    }
+  ],
+  "constraints": {
+    "maxFailedScenarios": 0,
+    "maxFailedSuites": 0,
+    "minImprovement": 0,
+    "minScore": 1,
+    "requireAllPassed": true
+  },
+  "evalSuites": [
+    "../evals/voir-framework-voir-agent-eval.json"
+  ],
+  "id": "voir-framework-voir-agent-optimization",
+  "metadata": {
+    "omega": {
+      "framework": {
+        "agentId": "voir",
+        "bundleId": "voir-framework",
+        "optimizer": "agent"
+      }
+    }
+  }
+}

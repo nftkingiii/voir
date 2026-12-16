@@ -1,0 +1,439 @@
+{
+  "files": [
+    {
+      "artifactId": "agent_spec_voir-json",
+      "fingerprint": "fnv1a64:c9341ebe3d96c623",
+      "id": "voir",
+      "kind": "agent_spec",
+      "metadata": {
+        "omega": {
+          "framework": {
+            "contentType": "application/json",
+            "id": "voir",
+            "kind": "agent_spec"
+          }
+        }
+      },
+      "path": ".omega/framework/voir/agents/voir.json",
+      "uri": "omega://framework/voir-framework/agents/voir.json"
+    },
+    {
+      "artifactId": "workflow_voir-workflow-json",
+      "fingerprint": "fnv1a64:d2fdbb2fac37be5c",
+      "id": "voir-workflow",
+      "kind": "workflow",
+      "metadata": {
+        "omega": {
+          "framework": {
+            "contentType": "application/json",
+            "id": "voir-workflow",
+            "kind": "workflow"
+          }
+        }
+      },
+      "path": ".omega/framework/voir/workflows/voir-workflow.json",
+      "uri": "omega://framework/voir-framework/workflows/voir-workflow.json"
+    },
+    {
+      "artifactId": "eval_voir-framework-voir-agent-eval-json",
+      "fingerprint": "fnv1a64:8ae664ffa1e39fa7",
+      "id": "voir-framework-voir-agent-eval",
+      "kind": "eval_suite",
+      "metadata": {
+        "omega": {
+          "framework": {
+            "contentType": "application/json",
+            "id": "voir-framework-voir-agent-eval",
+            "kind": "eval_suite"
+          }
+        }
+      },
+      "path": ".omega/framework/voir/evals/voir-framework-voir-agent-eval.json",
+      "uri": "omega://framework/voir-framework/evals/voir-framework-voir-agent-eval.json"
+    },
+    {
+      "artifactId": "eval_voir-framework-voir-workflow-workflow-eval-json",
+      "fingerprint": "fnv1a64:fbf6e6d7186eb9c5",
+      "id": "voir-framework-voir-workflow-workflow-eval",
+      "kind": "workflow_eval_suite",
+      "metadata": {
+        "omega": {
+          "framework": {
+            "contentType": "application/json",
+            "id": "voir-framework-voir-workflow-workflow-eval",
+            "kind": "workflow_eval_suite"
+          }
+        }
+      },
+      "path": ".omega/framework/voir/workflow-evals/voir-framework-voir-workflow-workflow-eval.json",
+      "uri": "omega://framework/voir-framework/workflow-evals/voir-framework-voir-workflow-workflow-eval.json"
+    },
+    {
+      "artifactId": "custom_voir-framework-voir-agent-optimization-json",
+      "fingerprint": "fnv1a64:03a99be9535bf205",
+      "id": "voir-framework-voir-agent-optimization",
+      "kind": "agent_optimization_plan",
+      "metadata": {
+        "omega": {
+          "framework": {
+            "contentType": "application/json",
+            "id": "voir-framework-voir-agent-optimization",
+            "kind": "agent_optimization_plan"
+          }
+        }
+      },
+      "path": ".omega/framework/voir/optimizations/voir-framework-voir-agent-optimization.json",
+      "uri": "omega://framework/voir-framework/optimizations/voir-framework-voir-agent-optimization.json"
+    },
+    {
+      "artifactId": "custom_voir-framework-voir-workflow-workflow-optimization-json",
+      "fingerprint": "fnv1a64:b0cc20d0d619df48",
+      "id": "voir-framework-voir-workflow-workflow-optimization",
+      "kind": "workflow_optimization_plan",
+      "metadata": {
+        "omega": {
+          "framework": {
+            "contentType": "application/json",
+            "id": "voir-framework-voir-workflow-workflow-optimization",
+            "kind": "workflow_optimization_plan"
+          }
+        }
+      },
+      "path": ".omega/framework/voir/optimizations/voir-framework-voir-workflow-workflow-optimization.json",
+      "uri": "omega://framework/voir-framework/optimizations/voir-framework-voir-workflow-workflow-optimization.json"
+    }
+  ],
+  "id": "voir-framework",
+  "metadata": {
+    "category": "engineering",
+    "omega": {
+      "framework": {
+        "agents": 1,
+        "bundleId": "voir-framework",
+        "evalSuites": 1,
+        "files": 6,
+        "manifest": "omega.framework",
+        "optimizationPlans": 2,
+        "releaseArtifacts": 6,
+        "releaseCommandPlan": {
+          "bundleId": "voir-framework",
+          "command": "omega",
+          "commands": [
+            {
+              "args": [
+                "omega",
+                "framework",
+                "check",
+                ".omega/framework/voir/omega.framework.json",
+                "--json"
+              ],
+              "id": "voir-framework-framework-check",
+              "label": "Check framework bundle",
+              "metadata": {
+                "bundleId": "voir-framework",
+                "kind": "framework_check"
+              },
+              "produces": [
+                ".omega/framework/voir-framework.framework-check.json"
+              ],
+              "stdoutPath": ".omega/framework/voir-framework.framework-check.json"
+            },
+            {
+              "args": [
+                "omega",
+                "eval",
+                "--spec",
+                ".omega/framework/voir/agents/voir.json",
+                "--suite",
+                ".omega/framework/voir/evals/voir-framework-voir-agent-eval.json",
+                "--json"
+              ],
+              "consumes": [
+                ".omega/framework/voir/agents/voir.json",
+                ".omega/framework/voir/evals/voir-framework-voir-agent-eval.json"
+              ],
+              "id": "voir-framework-voir-agent-eval-eval",
+              "label": "Run agent eval voir-framework-voir-agent-eval",
+              "metadata": {
+                "agentId": "voir",
+                "bundleId": "voir-framework",
+                "evalSuiteId": "voir-framework-voir-agent-eval",
+                "kind": "agent_eval"
+              },
+              "produces": [
+                ".omega/framework/voir-framework-voir-agent-eval.eval.json"
+              ],
+              "stdoutPath": ".omega/framework/voir-framework-voir-agent-eval.eval.json"
+            },
+            {
+              "args": [
+                "omega",
+                "workflow",
+                "eval",
+                ".omega/framework/voir/workflows/voir-workflow.json",
+                "--suite",
+                ".omega/framework/voir/workflow-evals/voir-framework-voir-workflow-workflow-eval.json",
+                "--json"
+              ],
+              "consumes": [
+                ".omega/framework/voir/workflows/voir-workflow.json",
+                ".omega/framework/voir/workflow-evals/voir-framework-voir-workflow-workflow-eval.json"
+              ],
+              "id": "voir-framework-voir-workflow-workflow-eval-workflow-eval",
+              "label": "Run workflow eval voir-framework-voir-workflow-workflow-eval",
+              "metadata": {
+                "bundleId": "voir-framework",
+                "evalSuiteId": "voir-framework-voir-workflow-workflow-eval",
+                "kind": "workflow_eval",
+                "workflowId": "voir-workflow"
+              },
+              "produces": [
+                ".omega/framework/voir-framework-voir-workflow-workflow-eval.workflow-eval.json"
+              ],
+              "stdoutPath": ".omega/framework/voir-framework-voir-workflow-workflow-eval.workflow-eval.json"
+            },
+            {
+              "args": [
+                "omega",
+                "optimize",
+                "--plan",
+                ".omega/framework/voir/optimizations/voir-framework-voir-agent-optimization.json",
+                "--json"
+              ],
+              "consumes": [
+                ".omega/framework/voir/optimizations/voir-framework-voir-agent-optimization.json"
+              ],
+              "id": "voir-framework-voir-agent-optimization-optimization",
+              "label": "Run agent optimization voir-framework-voir-agent-optimization",
+              "metadata": {
+                "bundleId": "voir-framework",
+                "kind": "agent_optimization",
+                "optimizationPlanId": "voir-framework-voir-agent-optimization"
+              },
+              "produces": [
+                ".omega/framework/voir-framework-voir-agent-optimization.optimization.json"
+              ],
+              "stdoutPath": ".omega/framework/voir-framework-voir-agent-optimization.optimization.json"
+            },
+            {
+              "args": [
+                "omega",
+                "workflow",
+                "optimize",
+                "--plan",
+                ".omega/framework/voir/optimizations/voir-framework-voir-workflow-workflow-optimization.json",
+                "--json"
+              ],
+              "consumes": [
+                ".omega/framework/voir/optimizations/voir-framework-voir-workflow-workflow-optimization.json"
+              ],
+              "id": "voir-framework-voir-workflow-workflow-optimization-optimization",
+              "label": "Run workflow optimization voir-framework-voir-workflow-workflow-optimization",
+              "metadata": {
+                "bundleId": "voir-framework",
+                "kind": "workflow_optimization",
+                "optimizationPlanId": "voir-framework-voir-workflow-workflow-optimization"
+              },
+              "produces": [
+                ".omega/framework/voir-framework-voir-workflow-workflow-optimization.workflow-optimization.json"
+              ],
+              "stdoutPath": ".omega/framework/voir-framework-voir-workflow-workflow-optimization.workflow-optimization.json"
+            },
+            {
+              "args": [
+                "omega",
+                "release",
+                "create",
+                "--spec",
+                ".omega/framework/voir/agents/voir.json",
+                "--store",
+                ".omega/releases.json",
+                "--policy",
+                "{\"id\":\"framework-agent-release\",\"requireContract\":true,\"requireContractPolicy\":true,\"requireFrameworkCheck\":true,\"requireEvalPass\":true,\"requireOptimizationEvidence\":true,\"requireManualApproval\":false,\"allowWarnings\":false}",
+                "--framework-check-result",
+                ".omega/framework/voir-framework.framework-check.json",
+                "--eval-result",
+                ".omega/framework/voir-framework-voir-agent-eval.eval.json",
+                "--optimization-result",
+                ".omega/framework/voir-framework-voir-agent-optimization.optimization.json",
+                "--json"
+              ],
+              "consumes": [
+                ".omega/framework/voir/agents/voir.json",
+                ".omega/framework/voir-framework.framework-check.json",
+                ".omega/framework/voir-framework-voir-agent-eval.eval.json",
+                ".omega/framework/voir-framework-voir-agent-optimization.optimization.json"
+              ],
+              "id": "voir-framework-voir-agent-optimization-release",
+              "label": "Create governed agent release voir",
+              "metadata": {
+                "agentId": "voir",
+                "bundleId": "voir-framework",
+                "kind": "agent_release",
+                "optimizationPlanId": "voir-framework-voir-agent-optimization"
+              },
+              "produces": [
+                ".omega/framework/voir-framework-voir-agent-optimization.release.json"
+              ],
+              "stdoutPath": ".omega/framework/voir-framework-voir-agent-optimization.release.json"
+            },
+            {
+              "args": [
+                "omega",
+                "release",
+                "create",
+                "--spec",
+                ".omega/framework/voir/agents/voir.json",
+                "--store",
+                ".omega/releases.json",
+                "--policy",
+                "{\"id\":\"framework-workflow-release\",\"requireContract\":true,\"requireContractPolicy\":true,\"requireFrameworkCheck\":true,\"requireWorkflowEvalPass\":true,\"requireWorkflowOptimizationEvidence\":true,\"requireWorkflowCommunicationProfileEvidence\":false,\"requireWorkflowCommunicationPolicyEvidence\":false,\"requireManualApproval\":false,\"allowWarnings\":false}",
+                "--framework-check-result",
+                ".omega/framework/voir-framework.framework-check.json",
+                "--workflow-eval-result",
+                ".omega/framework/voir-framework-voir-workflow-workflow-eval.workflow-eval.json",
+                "--workflow-optimization-result",
+                ".omega/framework/voir-framework-voir-workflow-workflow-optimization.workflow-optimization.json",
+                "--json"
+              ],
+              "consumes": [
+                ".omega/framework/voir/agents/voir.json",
+                ".omega/framework/voir-framework.framework-check.json",
+                ".omega/framework/voir-framework-voir-workflow-workflow-eval.workflow-eval.json",
+                ".omega/framework/voir-framework-voir-workflow-workflow-optimization.workflow-optimization.json"
+              ],
+              "id": "voir-framework-voir-workflow-workflow-optimization-release",
+              "label": "Create governed workflow release voir-workflow",
+              "metadata": {
+                "agentId": "voir",
+                "autoWorkflowCommunicationPolicy": false,
+                "bundleId": "voir-framework",
+                "kind": "workflow_release",
+                "optimizationPlanId": "voir-framework-voir-workflow-workflow-optimization",
+                "protocolEvolutionRequired": false,
+                "workflowId": "voir-workflow"
+              },
+              "produces": [
+                ".omega/framework/voir-framework-voir-workflow-workflow-optimization.release.json"
+              ],
+              "stdoutPath": ".omega/framework/voir-framework-voir-workflow-workflow-optimization.release.json"
+            }
+          ],
+          "id": "voir-framework-release-command-plan",
+          "stores": {
+            "releaseStore": ".omega/releases.json",
+            "workflowCommunicationPolicyStore": ".omega/workflow-communication-policies.json"
+          }
+        },
+        "source": "@omega/core/framework",
+        "workflowEvalSuites": 1,
+        "workflows": 1
+      }
+    },
+    "omegaSchemaArtifactKind": "framework_bundle",
+    "omegaSchemaVersion": "2026-05-25",
+    "signals": [
+      "terminal",
+      "document",
+      "governed"
+    ],
+    "source": "omega.init"
+  },
+  "name": "Voir Framework Bundle",
+  "releaseArtifacts": [
+    {
+      "fingerprint": "fnv1a64:c9341ebe3d96c623",
+      "id": "agent_spec_voir-json",
+      "kind": "agent_spec",
+      "metadata": {
+        "agentId": "voir",
+        "omega": {
+          "framework": {
+            "bundleId": "voir-framework",
+            "contentType": "application/json"
+          }
+        }
+      },
+      "uri": "omega://framework/voir-framework/agents/voir.json"
+    },
+    {
+      "fingerprint": "fnv1a64:d2fdbb2fac37be5c",
+      "id": "workflow_voir-workflow-json",
+      "kind": "workflow",
+      "metadata": {
+        "omega": {
+          "framework": {
+            "bundleId": "voir-framework",
+            "contentType": "application/json"
+          }
+        },
+        "workflowId": "voir-workflow"
+      },
+      "uri": "omega://framework/voir-framework/workflows/voir-workflow.json"
+    },
+    {
+      "fingerprint": "fnv1a64:8ae664ffa1e39fa7",
+      "id": "eval_voir-framework-voir-agent-eval-json",
+      "kind": "eval",
+      "metadata": {
+        "evalSuiteId": "voir-framework-voir-agent-eval",
+        "evaluator": "agent",
+        "omega": {
+          "framework": {
+            "bundleId": "voir-framework",
+            "contentType": "application/json"
+          }
+        }
+      },
+      "uri": "omega://framework/voir-framework/evals/voir-framework-voir-agent-eval.json"
+    },
+    {
+      "fingerprint": "fnv1a64:fbf6e6d7186eb9c5",
+      "id": "eval_voir-framework-voir-workflow-workflow-eval-json",
+      "kind": "eval",
+      "metadata": {
+        "evalSuiteId": "voir-framework-voir-workflow-workflow-eval",
+        "evaluator": "workflow",
+        "omega": {
+          "framework": {
+            "bundleId": "voir-framework",
+            "contentType": "application/json"
+          }
+        }
+      },
+      "uri": "omega://framework/voir-framework/workflow-evals/voir-framework-voir-workflow-workflow-eval.json"
+    },
+    {
+      "fingerprint": "fnv1a64:a17f3c1d243e8a58",
+      "id": "custom_voir-framework-voir-agent-optimization-json",
+      "kind": "custom",
+      "metadata": {
+        "omega": {
+          "framework": {
+            "bundleId": "voir-framework",
+            "contentType": "application/json"
+          }
+        },
+        "optimizationPlanId": "voir-framework-voir-agent-optimization",
+        "optimizer": "agent"
+      },
+      "uri": "omega://framework/voir-framework/optimizations/voir-framework-voir-agent-optimization.json"
+    },
+    {
+      "fingerprint": "fnv1a64:3be8838564e3f5f1",
+      "id": "custom_voir-framework-voir-workflow-workflow-optimization-json",
+      "kind": "custom",
+      "metadata": {
+        "omega": {
+          "framework": {
+            "bundleId": "voir-framework",
+            "contentType": "application/json"
+          }
+        },
+        "optimizationPlanId": "voir-framework-voir-workflow-workflow-optimization",
+        "optimizer": "workflow"
+      },
+      "uri": "omega://framework/voir-framework/optimizations/voir-framework-voir-workflow-workflow-optimization.json"
+    }
+  ]
+}
