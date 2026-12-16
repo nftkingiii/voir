@@ -1,0 +1,17 @@
+[roles]
+build = "fireworks/auto"
+
+[mcp]
+
+[mcp.servers]
+
+[mcp.servers.sonarqube-cloud]
+enabled = true
+transport = "http"
+url = "https://api.sonarcloud.io/mcp"
+request_timeout_ms = 60000
+required = false
+http_headers = { SONARQUBE_ORG = "nftkingiii" }
+blocked_tools = [
+    "change_sonar_issue_status",
+]
