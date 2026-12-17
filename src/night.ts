@@ -9,7 +9,7 @@ import {
 import { config, paths } from "./config.js";
 import { CrewMailbox, handoffAttemptsExhausted } from "./crew/mailbox.js";
 import { recordSkip, triageIssues } from "./crew/triage.js";
-import { baseCommit, investigate, prepareWorktree, type InvestigationOutcome } from "./investigate.js";
+import { baseCommit, investigate, prepareWorktree, sweepStaleSubagents, type InvestigationOutcome } from "./investigate.js";
 import { Ledger } from "./ledger.js";
 import { RunLog } from "./log.js";
 import { publish, type Published } from "./publish.js";
@@ -74,6 +74,7 @@ async function reviewIssue(issue: SecurityIssue, base: string, runId: string, ta
           tirionExit: outcome.tirionExit,
           timedOut: outcome.timedOut,
           session: outcome.sessionId ?? "",
+          subagent: outcome.subagentSessionId ?? "",
           tail: outcome.transcriptTail
         });
         return { result: json(outcome) };
@@ -170,6 +171,10 @@ async function main() {
   const { runId, resumed, previousPid } = claimRun();
   const log = new RunLog(runId);
   log.event(resumed ? "night.resumed" : "night.start", { previousPid: previousPid ?? "", project: config.projectKey, target: config.targetRepo });
+  if (resumed) {
+    const swept = await sweepStaleSubagents();
+    log.event("subagent.swept", { count: swept });
+  }
   const ledger = new Ledger();
   const hours = Number(arg("hours") ?? 0); // 0 = one pass over the queue, then stop
   const limit = Number(arg("limit") ?? 0);
@@ -236,7 +241,7 @@ async function main() {
         }
       }
       doneThisRun.add(issue.key);
-      await writeMorningReport(runId);
+      await writeMorningReport(runId, { event: (kind, data) => log.event(kind, data) });
       if (hours && Date.now() > deadline) break;
     }
     takeOverClaims = false;
@@ -245,7 +250,7 @@ async function main() {
     await sleep(600_000);
   } while (Date.now() < deadline);
 
-  await writeMorningReport(runId);
+  await writeMorningReport(runId, { final: true, event: (kind, data) => log.event(kind, data) });
   log.event("night.end", { reviewed: doneThisRun.size });
   rmSync(join(config.stateDir, "night.pid"), { force: true });
 }

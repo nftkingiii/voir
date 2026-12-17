@@ -64,6 +64,12 @@ const rules: Rule[] = [
       `${text(d.issue)} -> verdict ${text(d.verdict)} (Tirion exit ${text(d.tirionExit)}${d.timedOut ? ", timed out" : ""})`
   },
   { kind: "step.investigate.*", role: "investigator", sentence: (k) => k },
+  {
+    kind: "subagent.swept",
+    role: "investigator",
+    sentence: (_k, d) => `swept ${text(d.count)} interrupted subagent sessions after the restart`
+  },
+  { kind: "subagent.*", role: "investigator", sentence: (k) => k },
 
   {
     kind: "step.verify",
@@ -91,6 +97,17 @@ const rules: Rule[] = [
     role: "reporter",
     sentence: (_k, d) => (text(d.path) ? `morning report written to ${text(d.path)}` : "morning report written")
   },
+  {
+    kind: "reporter.fallback",
+    role: "reporter",
+    sentence: (_k, d) => `reporter agent failed, used a generated summary: ${text(d.reason, 100)}`
+  },
+  {
+    kind: "reporter.done",
+    role: "reporter",
+    sentence: (_k, d) => `brief written by the reporter agent (${text(d.model)}${d.fallback ? ", fallback" : ""})`
+  },
+  { kind: "reporter.*", role: "reporter", sentence: (k) => k },
   {
     kind: "step.replayed",
     role: "crew",

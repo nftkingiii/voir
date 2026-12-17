@@ -30,6 +30,7 @@ export const paths = {
   journal: resolve(config.stateDir, "journal.jsonl"),
   ledger: resolve(config.stateDir, "ledger.json"),
   mailbox: resolve(config.stateDir, "mailbox.json"),
+  subagents: resolve(config.stateDir, "subagents.json"),
   queue: resolve(config.stateDir, "morning-queue.json"),
   // Outside Voir's own folder, so Tirion working in a worktree never picks up Voir's tirion-settings.toml.
   worktrees: resolve(process.env.VOIR_WORKTREES ?? resolve(config.targetDir, "..", "voir-worktrees")),

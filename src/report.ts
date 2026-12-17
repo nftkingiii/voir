@@ -1,9 +1,18 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { config } from "./config.js";
+import { writeNightBrief, type NightFacts, type ReporterOutcome } from "./crew/reporter.js";
 import { store, TOOL } from "./queue.js";
 
 type Event = { at: string; kind: string; [k: string]: any };
+export type ReportEvent = (kind: string, data?: Record<string, unknown>) => void;
+export interface ReportOptions {
+  /** True for the final report written at night.end: the reporter agent always runs for it. */
+  final?: boolean;
+  event?: ReportEvent;
+}
+
+const briefCache = new Map<string, { factsKey: string; brief: ReporterOutcome }>();
 
 const verdictWord: Record<string, string> = {
   fix: "Fixed (needs your merge)",
@@ -13,7 +22,7 @@ const verdictWord: Record<string, string> = {
 };
 
 /** Builds runs/<runId>-morning-report.md from the run log and the queue. Rewritten after every issue. */
-export async function writeMorningReport(runId: string): Promise<string> {
+export async function writeMorningReport(runId: string, options: ReportOptions = {}): Promise<string> {
   const logFile = join(config.runsDir, `${runId}.jsonl`);
   const events: Event[] = existsSync(logFile)
     ? readFileSync(logFile, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l))
@@ -22,12 +31,14 @@ export async function writeMorningReport(runId: string): Promise<string> {
 
   const start = events.find((e) => e.kind === "night.start")?.at ?? events[0]?.at;
   const last = events.at(-1)?.at;
-  const hours = start && last ? ((Date.parse(last) - Date.parse(start)) / 3600_000).toFixed(1) : "0";
+  const hoursNumber = start && last ? Number(((Date.parse(last) - Date.parse(start)) / 3600_000).toFixed(1)) : 0;
+  const hours = hoursNumber.toFixed(1);
   const resumes = events.filter((e) => e.kind === "night.resumed");
   const replays = events.filter((e) => e.kind === "step.replayed");
   const recovered = events.filter((e) => e.kind === "ledger.recovered");
   const errors = events.filter((e) => e.kind === "issue.error");
   const gaveUp = events.filter((e) => e.kind === "issue.gaveup");
+  const fallbacks = events.filter((e) => e.kind === "triage.fallback");
   const disagreements = events.filter((e) => e.kind === "step.verify" && e.confirmed === false);
   const timeouts = events.filter((e) => e.kind === "step.investigate.done" && e.timedOut);
   const sonar = new Map(events.filter((e) => e.kind === "step.sonar").map((e) => [e.issue, e]));
@@ -42,6 +53,47 @@ export async function writeMorningReport(runId: string): Promise<string> {
     .join("\n");
 
   const count = (v: string) => requests.filter((r) => r.arguments.verdict === v).length;
+  const sonarResults = [...sonar.values()]
+    .filter((e) => e.analysed && typeof e.pr === "number")
+    .map((e) => ({ pr: e.pr as number, gate: String(e.gate ?? "unknown"), newSecurityIssues: Number(e.newSecurityIssues ?? 0) }));
+  const confirmed = requests.filter((r) => r.arguments.confirmedByRerun === true).length;
+  const facts: NightFacts = {
+    hours: hoursNumber,
+    reviewed: requests.length,
+    verdicts: {
+      fix: count("fix"),
+      safe: count("safe"),
+      false_positive: count("false_positive"),
+      undecided: count("undecided")
+    },
+    confirmed,
+    unconfirmed: requests.length - confirmed,
+    prsOpened: requests.filter((r) => r.arguments.pr).length,
+    sonar: sonarResults,
+    sonarAnalysed: sonarResults.length,
+    sonarPassed: sonarResults.filter((s) => s.gate === "OK").length,
+    sonarFailed: sonarResults.filter((s) => s.gate !== "OK").length,
+    sonarNewSecurityIssues: sonarResults.reduce((sum, s) => sum + s.newSecurityIssues, 0),
+    resumes: resumes.length,
+    replays: replays.length,
+    fallbacks: fallbacks.length,
+    gaveUp: gaveUp.length,
+    errors: errors.length
+  };
+
+  const factsKey = JSON.stringify(facts);
+  const cached = briefCache.get(runId);
+  let brief: ReporterOutcome;
+  if (options.final === true || !cached || cached.factsKey !== factsKey) {
+    brief = await writeNightBrief(facts, { event: options.event });
+    briefCache.set(runId, { factsKey, brief });
+  } else {
+    brief = cached.brief;
+  }
+  const briefLabel = brief.fallback
+    ? "Reporter agent unavailable, summary generated from the log."
+    : "Written by the reporter agent from tonight's log.";
+
   const wentWrong = [
     ...resumes.map((e) => `- ${e.at.slice(11, 16)} UTC: the crew was killed (pid ${e.previousPid}) and came back. It picked up where it stopped; ${replays.length} finished steps were replayed from Omega's journal instead of being redone.`),
     ...recovered.map((e) => `- ${e.at.slice(11, 16)} UTC: after the restart, \`${e.key}\` had already happened before the crash. Voir found it instead of doing it twice.`),
@@ -52,6 +104,12 @@ export async function writeMorningReport(runId: string): Promise<string> {
   ];
 
   const md = `# Voir morning report · ${runId}
+
+## The night in brief
+
+${brief.paragraph}
+
+${briefLabel}
 
 The crew worked for **${hours} hours** on \`${config.projectKey}\` and reviewed **${requests.length}** security issues SonarQube flagged.
 ${count("fix")} fixed, ${count("safe")} safe as written, ${count("false_positive")} not reachable, ${count("undecided")} left for you.
