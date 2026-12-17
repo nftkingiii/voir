@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { config, paths } from "./config.js";
+import { childEnv } from "./guard.js";
 import { evidenceDir, investigationPrompt } from "./prompt.js";
 import { must, run } from "./shell.js";
 import type { SecurityIssue } from "./sonar.js";
@@ -80,7 +81,7 @@ export async function investigate(issue: SecurityIssue, dir: string): Promise<In
       "--prompt-permission-mode", "fail-on-ask",
       "--timeout", String(config.tirionTimeoutSec)
     ],
-    { cwd: dir, timeoutMs: (config.tirionTimeoutSec + 60) * 1000 }
+    { cwd: dir, env: childEnv(["SONARQUBE_TOKEN"]), timeoutMs: (config.tirionTimeoutSec + 60) * 1000 }
   );
   const file = join(dir, evidenceDir(issue), "verdict.json");
   let verdict: Verdict | undefined;

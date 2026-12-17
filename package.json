@@ -10,7 +10,8 @@
     "framework": "omega framework check .omega/framework/*/omega.framework.json --json",
     "check:scaffold": "tsx scripts/check-scaffold.ts",
     "prepack": "npm run check:scaffold",
-    "night": "tsx src/night.ts"
+    "night": "tsx src/night.ts",
+    "test": "tsx --test test/*.test.ts"
   },
   "dependencies": {
     "@future-agi/omega-core": "1.4.1"

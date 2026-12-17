@@ -1,6 +1,7 @@
 import { cpSync, existsSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { config, paths } from "./config.js";
+import { childEnv } from "./guard.js";
 import type { Verdict } from "./investigate.js";
 import { evidenceDir } from "./prompt.js";
 import { must, run } from "./shell.js";
@@ -33,6 +34,7 @@ export interface Verification {
 async function pytest(cwd: string, target: string): Promise<{ outcome: "pass" | "fail" | "error"; detail: string }> {
   const r = await run(config.python, ["-m", "pytest", target, "-q", "-p", "no:cacheprovider"], {
     cwd,
+    env: childEnv(),
     timeoutMs: 600_000
   });
   const tail = (r.stdout + r.stderr).trim().split("\n").slice(-3).join(" | ");

@@ -152,6 +152,14 @@ async function reviewIssue(issue: SecurityIssue, base: string, runId: string, ta
   for (const s of receipt.steps) {
     if (s.replayed) log.event("step.replayed", { issue: issue.key, step: s.stepId });
   }
+  if (receipt.status === "failed") {
+    const failed = receipt.steps.filter((s) => s.status === "failed");
+    log.event("issue.failed", {
+      issue: issue.key,
+      step: failed.map((s) => s.stepId).join(","),
+      error: failed.map((s) => s.error ?? "").join("; ").slice(0, 500)
+    });
+  }
   log.event("issue.done", { issue: issue.key, status: receipt.status, summary: receipt.summary });
   return receipt;
 }

@@ -1,4 +1,5 @@
 import { config } from "./config.js";
+import { assertPublishable } from "./guard.js";
 import { branchFor, type Verdict } from "./investigate.js";
 import type { Ledger } from "./ledger.js";
 import { evidenceDir } from "./prompt.js";
@@ -69,6 +70,7 @@ export async function publish(
         await must("git", ["commit", "-q", "-m", subject, "-m", `SonarQube issue ${issue.key}. Evidence in ${evidenceDir(issue)}/.`], { cwd: dir });
       }
       const commit = await must("git", ["rev-parse", "HEAD"], { cwd: dir });
+      await assertPublishable(dir, `origin/${config.baseBranch}`);
       await must("git", ["push", "-q", "--force-with-lease", "origin", `${branch}:${branch}`], { cwd: dir });
       const existing = await findPr(issue); // also covers a push that landed before a crash
       if (existing) return existing;
