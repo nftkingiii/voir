@@ -19,6 +19,13 @@ async function get(path: string, params: Record<string, string>): Promise<any> {
   return res.json();
 }
 
+const SEVERITY_RANK: Record<string, number> = { BLOCKER: 0, HIGH: 1, MEDIUM: 2, LOW: 3, INFO: 4 };
+
+/** SonarQube severity order: BLOCKER first, unknown severities last. */
+export function severityRank(severity: string): number {
+  return SEVERITY_RANK[severity] ?? 9;
+}
+
 /** Open security issues on the main branch, highest impact first. */
 export async function openSecurityIssues(): Promise<SecurityIssue[]> {
   const data = await get("issues/search", {
@@ -27,7 +34,6 @@ export async function openSecurityIssues(): Promise<SecurityIssue[]> {
     issueStatuses: "OPEN,CONFIRMED",
     ps: "100"
   });
-  const rank: Record<string, number> = { BLOCKER: 0, HIGH: 1, MEDIUM: 2, LOW: 3, INFO: 4 };
   return (data.issues as any[])
     .map((i) => ({
       key: i.key,
@@ -38,7 +44,7 @@ export async function openSecurityIssues(): Promise<SecurityIssue[]> {
       severity: i.impacts?.find((x: any) => x.softwareQuality === "SECURITY")?.severity ?? i.severity,
       status: i.issueStatus ?? i.status
     }))
-    .sort((a, b) => (rank[a.severity] ?? 9) - (rank[b.severity] ?? 9));
+    .sort((a, b) => severityRank(a.severity) - severityRank(b.severity));
 }
 
 export interface PullRequestAnalysis {

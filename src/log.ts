@@ -24,6 +24,33 @@ const rules: Rule[] = [
   { kind: "night.end", role: "crew", sentence: (_k, d) => `night ended after ${text(d.reviewed)} issues` },
   { kind: "night.*", role: "crew", sentence: (k) => k },
 
+  {
+    kind: "triage.fallback",
+    role: "triage",
+    sentence: (_k, d) => `model triage failed, using SonarQube severity order: ${text(d.reason, 100)}`
+  },
+  {
+    kind: "triage.done",
+    role: "triage",
+    sentence: (_k, d) =>
+      `ordered ${text(d.ordered)} issues, skipped ${text(d.skipped)} (${text(d.model)}${d.fallback ? ", fallback" : ""})`
+  },
+  {
+    kind: "handoff.sent",
+    role: "triage",
+    sentence: (_k, d) => `handed ${text(d.issue)} to the investigator (rank ${text(d.rank)})`
+  },
+  {
+    kind: "handoff.claimed",
+    role: "investigator",
+    sentence: (_k, d) => `claimed ${text(d.issue)} from the mailbox (attempt ${text(d.attempt)})`
+  },
+  {
+    kind: "handoff.acked",
+    role: "investigator",
+    sentence: (_k, d) => `acked ${text(d.issue)} in the mailbox`
+  },
+
   { kind: "step.worktree", role: "investigator", sentence: (_k, d) => `prepared worktree for ${text(d.issue)}` },
   {
     kind: "step.investigate.start",

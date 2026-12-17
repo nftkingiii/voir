@@ -7,6 +7,8 @@ import {
   type OmegaDurableTaskStepDefinition
 } from "@future-agi/omega-core";
 import { config, paths } from "./config.js";
+import { CrewMailbox } from "./crew/mailbox.js";
+import { recordSkip, triageIssues } from "./crew/triage.js";
 import { baseCommit, investigate, prepareWorktree, type InvestigationOutcome } from "./investigate.js";
 import { Ledger } from "./ledger.js";
 import { RunLog } from "./log.js";
@@ -174,7 +176,9 @@ async function main() {
   const only = arg("issue");
   const deadline = Date.now() + hours * 3600_000;
   const doneThisRun = new Set<string>();
-  let takeOver = resumed;
+  const mailbox = new CrewMailbox({ event: (kind, data) => log.event(kind, data) });
+  let takeOverSteps = resumed;
+  let takeOverClaims = resumed;
   const shutdown = (signal: string) => {
     log.event("night.signal", { signal });
     process.exit(130);
@@ -185,12 +189,42 @@ async function main() {
   do {
     let issues = await openSecurityIssues();
     if (only) issues = issues.filter((i) => i.key === only);
-    const todo = issues.filter((i) => !ledger.get(`queue:${i.key}`) && !doneThisRun.has(i.key));
+    const byKey = new Map(issues.map((i) => [i.key, i]));
+    const todo: SecurityIssue[] = [];
+    for (const issue of issues) {
+      if (ledger.get(`queue:${issue.key}`) || ledger.get(`triage.skip:${issue.key}`) || doneThisRun.has(issue.key)) continue;
+      if (await mailbox.hasIssue(issue.key)) continue;
+      todo.push(issue);
+    }
     log.event("night.scan", { open: issues.length, todo: todo.length });
-    const base = todo.length ? await baseCommit() : "";
-    for (const issue of limit ? todo.slice(0, limit) : todo) {
+    const fresh = limit ? todo.slice(0, limit) : todo;
+    if (fresh.length > 0) {
+      const triaged = await triageIssues(fresh, { event: (kind, data) => log.event(kind, data) });
+      let rank = 0;
+      for (const decision of triaged.order) {
+        rank += 1;
+        await mailbox.sendHandoff(decision.issueKey, decision.why, rank, ledger);
+      }
+      for (const decision of triaged.skip) await recordSkip(ledger, decision);
+    }
+    let base = "";
+    for (;;) {
+      const claim = await mailbox.claimNext(config.tirionTimeoutSec + 1200, {
+        takeOver: takeOverClaims,
+        ...(only ? { taskId: only } : {})
+      });
+      if (!claim) break;
+      const issue = byKey.get(claim.issueKey);
+      if (!issue) {
+        log.event("issue.error", { issue: claim.issueKey, error: "claimed handoff is no longer an open SonarQube issue" });
+        await mailbox.ack(claim, "issue is no longer open in SonarQube");
+        continue;
+      }
+      if (!base) base = await baseCommit();
       try {
-        await reviewIssue(issue, base, runId, takeOver, log, ledger);
+        await reviewIssue(issue, base, runId, takeOverSteps, log, ledger);
+        takeOverSteps = false;
+        await mailbox.ack(claim, `issue ${issue.key} finished`);
       } catch (e) {
         log.event("issue.error", { issue: issue.key, error: String(e).slice(0, 500) });
       }
@@ -198,7 +232,7 @@ async function main() {
       await writeMorningReport(runId);
       if (hours && Date.now() > deadline) break;
     }
-    takeOver = false;
+    takeOverClaims = false;
     if (!hours || Date.now() > deadline) break;
     log.event("night.idle", { next: "rescan in 10 minutes" });
     await sleep(600_000);
