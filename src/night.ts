@@ -1,0 +1,207 @@
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import {
+  FileOmegaDurableTaskJournalStore,
+  runOmegaDurableTaskEpoch,
+  type JsonValue,
+  type OmegaDurableTaskStepDefinition
+} from "@future-agi/omega-core";
+import { config, paths } from "./config.js";
+import { baseCommit, investigate, prepareWorktree, type InvestigationOutcome } from "./investigate.js";
+import { Ledger } from "./ledger.js";
+import { RunLog } from "./log.js";
+import { publish, type Published } from "./publish.js";
+import { enqueue } from "./queue.js";
+import { writeMorningReport } from "./report.js";
+import { openSecurityIssues, pullRequestAnalysis, type SecurityIssue } from "./sonar.js";
+import { verify, type Verification } from "./verify.js";
+
+const arg = (name: string) => {
+  const i = process.argv.indexOf(`--${name}`);
+  return i > 0 ? process.argv[i + 1] : undefined;
+};
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const json = (v: unknown) => JSON.parse(JSON.stringify(v ?? null)) as JsonValue;
+
+/** One night = one run id. A restart picks the unfinished night up again instead of starting a new one. */
+function claimRun(): { runId: string; resumed: boolean; previousPid?: number } {
+  mkdirSync(config.stateDir, { recursive: true });
+  const pidFile = join(config.stateDir, "night.pid");
+  let resumed = false;
+  let previousPid: number | undefined;
+  let runId = arg("run");
+  if (existsSync(pidFile)) {
+    const prev = JSON.parse(readFileSync(pidFile, "utf8")) as { pid: number; runId: string };
+    let alive = false;
+    try {
+      process.kill(prev.pid, 0);
+      alive = true;
+    } catch {}
+    if (alive && prev.pid !== process.pid) throw new Error(`Voir is already running as pid ${prev.pid}`);
+    resumed = true; // the last night never finished cleanly: its process died
+    previousPid = prev.pid;
+    runId ??= prev.runId;
+  }
+  runId ??= `night-${new Date().toISOString().slice(0, 16).replace(/[-:]/g, "").replace("T", "-")}`;
+  writeFileSync(pidFile, JSON.stringify({ pid: process.pid, runId }));
+  return { runId, resumed, previousPid };
+}
+
+async function reviewIssue(issue: SecurityIssue, base: string, runId: string, takeOver: boolean, log: RunLog, ledger: Ledger) {
+  const journal = new FileOmegaDurableTaskJournalStore(paths.journal);
+  const ledgerEvent = (kind: string, key: string) => log.event(`ledger.${kind}`, { key, issue: issue.key });
+  const steps: OmegaDurableTaskStepDefinition[] = [
+    {
+      stepId: "worktree",
+      stepKind: "activity",
+      handler: async () => {
+        log.event("step.worktree", { issue: issue.key });
+        return { result: { dir: await prepareWorktree(issue, base) } };
+      }
+    },
+    {
+      stepId: "investigate",
+      stepKind: "activity",
+      handler: async ({ priorResults }) => {
+        const dir = (priorResults.worktree as any).dir as string;
+        log.event("step.investigate.start", { issue: issue.key, rule: issue.rule, file: issue.file });
+        const outcome = await investigate(issue, dir);
+        log.event("step.investigate.done", {
+          issue: issue.key,
+          verdict: outcome.verdict?.verdict ?? "none",
+          tirionExit: outcome.tirionExit,
+          timedOut: outcome.timedOut,
+          session: outcome.sessionId ?? "",
+          tail: outcome.transcriptTail
+        });
+        return { result: json(outcome) };
+      }
+    },
+    {
+      stepId: "verify",
+      stepKind: "activity",
+      handler: async ({ priorResults }) => {
+        const dir = (priorResults.worktree as any).dir as string;
+        const outcome = priorResults.investigate as unknown as InvestigationOutcome;
+        const check = await verify(issue, dir, base, outcome.verdict);
+        log.event("step.verify", { issue: issue.key, final: check.finalVerdict, confirmed: check.confirmed, reason: check.reason, checks: check.checks });
+        return { result: json(check) };
+      }
+    },
+    {
+      stepId: "publish",
+      stepKind: "activity",
+      handler: async ({ priorResults }) => {
+        const dir = (priorResults.worktree as any).dir as string;
+        const outcome = priorResults.investigate as unknown as InvestigationOutcome;
+        const check = priorResults.verify as unknown as Verification;
+        if (check.finalVerdict === "undecided" || !outcome.verdict) {
+          log.event("step.publish.skipped", { issue: issue.key, reason: "undecided: nothing to land" });
+          return { result: null };
+        }
+        if (process.env.VOIR_NO_PUSH === "1") {
+          log.event("step.publish.skipped", { issue: issue.key, reason: "VOIR_NO_PUSH=1 (dry run)" });
+          return { result: null };
+        }
+        const published = await publish(issue, dir, outcome.verdict, check, ledger, ledgerEvent);
+        log.event("step.publish", { issue: issue.key, pr: published.pr, url: published.url, commit: published.commit });
+        return { result: json(published) };
+      }
+    },
+    {
+      stepId: "sonar",
+      stepKind: "activity",
+      handler: async ({ priorResults }) => {
+        const published = priorResults.publish as unknown as Published | null;
+        if (!published) return { result: null };
+        // Give SonarQube up to 15 minutes to analyse the pull request; record whatever it said by then.
+        for (let i = 0; i < 30; i++) {
+          const analysis = await pullRequestAnalysis(published.pr).catch((e) => ({ analysed: false, error: String(e) }));
+          if (analysis.analysed) {
+            log.event("step.sonar", { issue: issue.key, pr: published.pr, ...analysis });
+            return { result: json(analysis) };
+          }
+          await sleep(30_000);
+        }
+        log.event("step.sonar", { issue: issue.key, pr: published.pr, analysed: false });
+        return { result: json({ analysed: false }) };
+      }
+    },
+    {
+      stepId: "queue",
+      stepKind: "activity",
+      handler: async ({ priorResults }) => {
+        const check = priorResults.verify as unknown as Verification;
+        const published = (priorResults.publish ?? undefined) as unknown as Published | undefined;
+        const request = await enqueue(runId, issue, check, published ?? undefined, ledger, ledgerEvent);
+        log.event("step.queue", { issue: issue.key, request: request.id, verdict: check.finalVerdict });
+        return { result: { requestId: request.id } };
+      }
+    }
+  ];
+  const receipt = await runOmegaDurableTaskEpoch({
+    taskId: "voir",
+    epochId: `${runId}:${issue.key}`,
+    steps,
+    journal,
+    claimLeaseMs: (config.tirionTimeoutSec + 1200) * 1000,
+    // The previous process is confirmed dead (see claimRun): take over whatever step it was in.
+    takeOverStepIds: takeOver ? steps.map((s) => s.stepId) : undefined,
+    metadata: { issue: issue.key, rule: issue.rule }
+  });
+  for (const s of receipt.steps) {
+    if (s.replayed) log.event("step.replayed", { issue: issue.key, step: s.stepId });
+  }
+  log.event("issue.done", { issue: issue.key, status: receipt.status, summary: receipt.summary });
+  return receipt;
+}
+
+async function main() {
+  const { runId, resumed, previousPid } = claimRun();
+  const log = new RunLog(runId);
+  log.event(resumed ? "night.resumed" : "night.start", { previousPid: previousPid ?? "", project: config.projectKey, target: config.targetRepo });
+  const ledger = new Ledger();
+  const hours = Number(arg("hours") ?? 0); // 0 = one pass over the queue, then stop
+  const limit = Number(arg("limit") ?? 0);
+  const only = arg("issue");
+  const deadline = Date.now() + hours * 3600_000;
+  const doneThisRun = new Set<string>();
+  let takeOver = resumed;
+  const shutdown = (signal: string) => {
+    log.event("night.signal", { signal });
+    process.exit(130);
+  };
+  process.on("SIGTERM", () => shutdown("SIGTERM"));
+  process.on("SIGINT", () => shutdown("SIGINT"));
+
+  do {
+    let issues = await openSecurityIssues();
+    if (only) issues = issues.filter((i) => i.key === only);
+    const todo = issues.filter((i) => !ledger.get(`queue:${i.key}`) && !doneThisRun.has(i.key));
+    log.event("night.scan", { open: issues.length, todo: todo.length });
+    const base = todo.length ? await baseCommit() : "";
+    for (const issue of limit ? todo.slice(0, limit) : todo) {
+      try {
+        await reviewIssue(issue, base, runId, takeOver, log, ledger);
+      } catch (e) {
+        log.event("issue.error", { issue: issue.key, error: String(e).slice(0, 500) });
+      }
+      doneThisRun.add(issue.key);
+      await writeMorningReport(runId);
+      if (hours && Date.now() > deadline) break;
+    }
+    takeOver = false;
+    if (!hours || Date.now() > deadline) break;
+    log.event("night.idle", { next: "rescan in 10 minutes" });
+    await sleep(600_000);
+  } while (Date.now() < deadline);
+
+  await writeMorningReport(runId);
+  log.event("night.end", { reviewed: doneThisRun.size });
+  rmSync(join(config.stateDir, "night.pid"), { force: true });
+}
+
+main().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

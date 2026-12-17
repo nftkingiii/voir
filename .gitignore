@@ -11,3 +11,6 @@ PROJECT_STATE.md
 HACK_EVENT_GATE.json
 SOURCES.md
 runs/scratch/
+
+# Voir runtime state (journal, ledger, morning queue, worktrees)
+.voir/
