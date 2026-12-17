@@ -101,6 +101,11 @@ const rules: Rule[] = [
     role: "crew",
     sentence: (_k, d) => `${text(d.issue)} failed at ${text(d.step)}: ${text(d.error, 100)}`
   },
+  {
+    kind: "issue.gaveup",
+    role: "crew",
+    sentence: (_k, d) => `${text(d.issue)} given up after ${text(d.attempts)} attempts: ${text(d.error, 100)}`
+  },
   { kind: "issue.error", role: "crew", sentence: (_k, d) => `${text(d.issue)} failed: ${text(d.error, 100)}` },
   { kind: "issue.done", role: "crew", sentence: (_k, d) => `${text(d.issue)} finished (${text(d.status)})` },
   { kind: "issue.*", role: "crew", sentence: (k) => k }

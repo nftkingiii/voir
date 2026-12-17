@@ -27,6 +27,11 @@ export function run(
     child.stdout.on("data", (d) => (stdout += d));
     child.stderr.on("data", (d) => (stderr += d));
     child.on("error", reject);
+    // The child may exit before reading stdin: writing to it then raises EPIPE, which is not a failure.
+    child.stdin.on("error", (err: NodeJS.ErrnoException) => {
+      if (err.code === "EPIPE") return;
+      reject(err);
+    });
     child.on("close", (code) => {
       if (timer) clearTimeout(timer);
       resolvePromise({ code, stdout, stderr, timedOut });

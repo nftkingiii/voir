@@ -7,7 +7,7 @@ import {
   type OmegaDurableTaskStepDefinition
 } from "@future-agi/omega-core";
 import { config, paths } from "./config.js";
-import { CrewMailbox } from "./crew/mailbox.js";
+import { CrewMailbox, handoffAttemptsExhausted } from "./crew/mailbox.js";
 import { recordSkip, triageIssues } from "./crew/triage.js";
 import { baseCommit, investigate, prepareWorktree, type InvestigationOutcome } from "./investigate.js";
 import { Ledger } from "./ledger.js";
@@ -226,7 +226,14 @@ async function main() {
         takeOverSteps = false;
         await mailbox.ack(claim, `issue ${issue.key} finished`);
       } catch (e) {
-        log.event("issue.error", { issue: issue.key, error: String(e).slice(0, 500) });
+        const error = String(e).slice(0, 500);
+        if (handoffAttemptsExhausted(claim)) {
+          const attempts = claim.delivery.attempts;
+          log.event("issue.gaveup", { issue: issue.key, attempts, error });
+          await mailbox.ack(claim, `Voir gave up on ${issue.key} after ${attempts} attempts: ${error}`);
+        } else {
+          log.event("issue.error", { issue: issue.key, error });
+        }
       }
       doneThisRun.add(issue.key);
       await writeMorningReport(runId);

@@ -30,6 +30,14 @@ export interface ClaimedHandoff extends Handoff {
   delivery: AgentMailboxDelivery;
 }
 
+/** How many times a handoff may be claimed and fail before Voir gives up on it. */
+export const MAX_HANDOFF_ATTEMPTS = 3;
+
+/** True once a claimed handoff has used its last allowed attempt. */
+export function handoffAttemptsExhausted(claim: ClaimedHandoff, maxAttempts = MAX_HANDOFF_ATTEMPTS): boolean {
+  return claim.delivery.attempts >= maxAttempts;
+}
+
 const handoffId = (issueKey: string) => `voir-handoff-${issueKey}`;
 const messageId = (issueKey: string) => `voir-handoff-message-${issueKey}`;
 

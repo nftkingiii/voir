@@ -27,6 +27,7 @@ export async function writeMorningReport(runId: string): Promise<string> {
   const replays = events.filter((e) => e.kind === "step.replayed");
   const recovered = events.filter((e) => e.kind === "ledger.recovered");
   const errors = events.filter((e) => e.kind === "issue.error");
+  const gaveUp = events.filter((e) => e.kind === "issue.gaveup");
   const disagreements = events.filter((e) => e.kind === "step.verify" && e.confirmed === false);
   const timeouts = events.filter((e) => e.kind === "step.investigate.done" && e.timedOut);
   const sonar = new Map(events.filter((e) => e.kind === "step.sonar").map((e) => [e.issue, e]));
@@ -46,7 +47,8 @@ export async function writeMorningReport(runId: string): Promise<string> {
     ...recovered.map((e) => `- ${e.at.slice(11, 16)} UTC: after the restart, \`${e.key}\` had already happened before the crash. Voir found it instead of doing it twice.`),
     ...disagreements.map((e) => `- \`${e.issue}\`: Tirion's verdict did not survive Voir's re-run (${e.reason}). Filed as undecided.`),
     ...timeouts.map((e) => `- \`${e.issue}\`: Tirion ran out of time investigating.`),
-    ...errors.map((e) => `- \`${e.issue}\`: ${e.error}`)
+    ...errors.map((e) => `- \`${e.issue}\`: ${e.error}`),
+    ...gaveUp.map((e) => `- \`${e.issue}\`: Voir gave up after ${e.attempts} attempts (${e.error}).`)
   ];
 
   const md = `# Voir morning report · ${runId}

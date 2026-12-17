@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { CrewMailbox } from "../src/crew/mailbox.js";
+import { CrewMailbox, handoffAttemptsExhausted } from "../src/crew/mailbox.js";
 import { Ledger } from "../src/ledger.js";
 
 async function withTempDir<T>(fn: (dir: string) => Promise<T>): Promise<T> {
@@ -96,5 +96,30 @@ test("takeover reclaims an unacked claim straight away", async () => {
     assert.equal(taken.issueKey, "AY-9");
     assert.equal(taken.delivery.id, held.delivery.id);
     assert.equal(taken.delivery.attempts, 2);
+  });
+});
+
+test("a handoff is given up on its third attempt", async () => {
+  await withTempDir(async (dir) => {
+    const mailbox = new CrewMailbox({ file: join(dir, "mailbox.json") });
+    await mailbox.sendHandoff("AY-3", "why", 1);
+    const first = await mailbox.claimNext(3600, { takeOver: true });
+    assert.ok(first);
+    assert.equal(first.delivery.attempts, 1);
+    assert.equal(handoffAttemptsExhausted(first), false);
+    const second = await mailbox.claimNext(3600, { takeOver: true });
+    assert.ok(second);
+    assert.equal(second.delivery.attempts, 2);
+    assert.equal(handoffAttemptsExhausted(second), false);
+    const third = await mailbox.claimNext(3600, { takeOver: true });
+    assert.ok(third);
+    assert.equal(third.delivery.attempts, 3);
+    assert.equal(handoffAttemptsExhausted(third), true);
+    await mailbox.ack(third, "Voir gave up on AY-3 after 3 attempts");
+    assert.equal(await mailbox.claimNext(3600, { takeOver: true }), undefined);
+    const all = await mailbox.allDeliveries();
+    assert.equal(all.length, 1);
+    assert.equal(all[0].status, "acknowledged");
+    assert.match(all[0].acknowledgement?.summary ?? "", /gave up/);
   });
 });
