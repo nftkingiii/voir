@@ -172,7 +172,7 @@ async function main() {
   const log = new RunLog(runId);
   log.event(resumed ? "night.resumed" : "night.start", { previousPid: previousPid ?? "", project: config.projectKey, target: config.targetRepo });
   if (resumed) {
-    const swept = await sweepStaleSubagents();
+    const swept = await sweepStaleSubagents({ event: (kind, data) => log.event(kind, data) });
     log.event("subagent.swept", { count: swept });
   }
   const ledger = new Ledger();

@@ -1,5 +1,5 @@
-import { agent, createOmega, type JsonObject, type ModelProvider } from "@future-agi/omega-core";
-import { modelProviderFromEnv } from "./triage.js";
+import type { JsonObject, ModelProvider } from "@future-agi/omega-core";
+import { errorReason, runJsonAgent } from "./agent.js";
 
 export type ReporterEvent = (kind: string, data?: Record<string, unknown>) => void;
 
@@ -117,47 +117,28 @@ export async function writeNightBrief(facts: NightFacts, options: ReporterOption
   const model = options.model ?? (options.provider ? options.provider.id : process.env.OMEGA_MODEL ?? "auto");
   const timeoutMs = options.timeoutMs ?? REPORTER_TIMEOUT_MS;
   try {
-    const provider = options.provider ?? modelProviderFromEnv();
-    const reporter = agent({
-      id: "reporter",
+    const paragraph = await runJsonAgent<string>({
+      role: "reporter",
       name: "Voir reporter",
       instructions: INSTRUCTIONS,
-      model: provider.id,
-      tools: [],
-      output: BRIEF_OUTPUT
+      output: BRIEF_OUTPUT,
+      input: `Tonight's facts:\n${JSON.stringify(facts, null, 2)}`,
+      timeoutMs,
+      provider: options.provider,
+      event,
+      validate: (value) => {
+        if (typeof value !== "object" || value === null || Array.isArray(value)) {
+          throw new Error("reporter output is not a JSON object");
+        }
+        const raw = (value as { paragraph?: unknown }).paragraph;
+        if (typeof raw !== "string") throw new Error("reporter output paragraph must be a string");
+        return validateBrief(raw, facts);
+      }
     });
-    const app = createOmega({ providers: [provider], agents: [reporter] });
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), timeoutMs);
-    let result: { value: unknown };
-    try {
-      result = await Promise.race([
-        app.runJson("reporter", `Tonight's facts:\n${JSON.stringify(facts, null, 2)}`, {
-          output: BRIEF_OUTPUT,
-          maxRepairs: 0,
-          signal: controller.signal
-        }),
-        new Promise<never>((_, reject) => {
-          controller.signal.addEventListener("abort", () => reject(new Error(`reporter timed out after ${timeoutMs}ms`)), {
-            once: true
-          });
-        })
-      ]);
-    } finally {
-      clearTimeout(timer);
-    }
-    const value = result.value;
-    if (typeof value !== "object" || value === null || Array.isArray(value)) {
-      throw new Error("reporter output is not a JSON object");
-    }
-    const raw = (value as { paragraph?: unknown }).paragraph;
-    if (typeof raw !== "string") throw new Error("reporter output paragraph must be a string");
-    const paragraph = validateBrief(raw, facts);
     event("reporter.done", { model, fallback: false, chars: paragraph.length });
     return { paragraph, fallback: false, model };
   } catch (error) {
-    const reason = (error instanceof Error ? error.message : String(error)).replace(/\s+/g, " ").slice(0, 300);
-    event("reporter.fallback", { reason });
+    const reason = errorReason(error);
     const paragraph = fallbackBrief(facts);
     event("reporter.done", { model, fallback: true, chars: paragraph.length });
     return { paragraph, fallback: true, model, reason };

@@ -1,12 +1,9 @@
-import {
-  ChatCompletionsCompatibleProvider,
-  agent,
-  createOmega,
-  type JsonObject,
-  type ModelProvider
-} from "@future-agi/omega-core";
+import type { JsonObject, ModelProvider } from "@future-agi/omega-core";
 import type { Ledger } from "../ledger.js";
 import { severityRank, type SecurityIssue } from "../sonar.js";
+import { errorReason, runJsonAgent } from "./agent.js";
+
+export { modelProviderFromEnv } from "./agent.js";
 
 export type TriageEvent = (kind: string, data?: Record<string, unknown>) => void;
 
@@ -52,20 +49,6 @@ Ordering rules:
 - Skip an issue only when it duplicates another issue on the same lines. Never skip an issue for any other reason.
 - Every issue you are given appears exactly once, in either "order" or "skip".
 - "why" is one short sentence, at most 160 characters.`;
-
-/** The OpenAI-compatible chat-completions provider Voir's model comes from the environment. */
-export function modelProviderFromEnv(env: NodeJS.ProcessEnv = process.env): ModelProvider {
-  const baseUrl = env.OMEGA_MODEL_BASE_URL;
-  if (!baseUrl) throw new Error("OMEGA_MODEL_BASE_URL is not set: no chat-completions endpoint for triage");
-  return new ChatCompletionsCompatibleProvider({
-    id: "voir-model",
-    model: env.OMEGA_MODEL ?? "auto",
-    baseUrl,
-    ...(env.OMEGA_MODEL_API_KEY ? { apiKey: env.OMEGA_MODEL_API_KEY } : {}),
-    timeoutMs: TRIAGE_TIMEOUT_MS,
-    totalTimeoutMs: TRIAGE_TIMEOUT_MS
-  });
-}
 
 function triagePrompt(issues: SecurityIssue[]): string {
   const rows = issues.map((i) => ({
@@ -148,41 +131,22 @@ export async function triageIssues(issues: SecurityIssue[], options: TriageOptio
   }
   const timeoutMs = options.timeoutMs ?? TRIAGE_TIMEOUT_MS;
   try {
-    const provider = options.provider ?? modelProviderFromEnv();
-    const triage = agent({
-      id: "triage",
+    const validated = await runJsonAgent<{ order: TriageDecision[]; skip: TriageDecision[] }>({
+      role: "triage",
       name: "Voir triage desk",
       instructions: INSTRUCTIONS,
-      model: provider.id,
-      tools: [],
-      output: TRIAGE_OUTPUT
+      output: TRIAGE_OUTPUT,
+      input: triagePrompt(issues),
+      timeoutMs,
+      provider: options.provider,
+      event,
+      fallbackData: { issues: issues.length },
+      validate: (value) => validateTriageOutput(value, issues)
     });
-    const app = createOmega({ providers: [provider], agents: [triage] });
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), timeoutMs);
-    let result: { value: unknown };
-    try {
-      result = await Promise.race([
-        app.runJson("triage", triagePrompt(issues), {
-          output: TRIAGE_OUTPUT,
-          maxRepairs: 0,
-          signal: controller.signal
-        }),
-        new Promise<never>((_, reject) => {
-          controller.signal.addEventListener("abort", () => reject(new Error(`triage timed out after ${timeoutMs}ms`)), {
-            once: true
-          });
-        })
-      ]);
-    } finally {
-      clearTimeout(timer);
-    }
-    const validated = validateTriageOutput(result.value, issues);
     event("triage.done", { ordered: validated.order.length, skipped: validated.skip.length, model, fallback: false });
     return { ...validated, model, fallback: false };
   } catch (error) {
-    const reason = (error instanceof Error ? error.message : String(error)).replace(/\s+/g, " ").slice(0, 300);
-    event("triage.fallback", { reason, issues: issues.length });
+    const reason = errorReason(error);
     const fallback = severityFallback(issues);
     event("triage.done", { ordered: fallback.order.length, skipped: 0, model, fallback: true });
     return { ...fallback, model, fallback: true, reason };

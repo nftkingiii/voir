@@ -65,6 +65,11 @@ const rules: Rule[] = [
   },
   { kind: "step.investigate.*", role: "investigator", sentence: (k) => k },
   {
+    kind: "subagent.killed",
+    role: "investigator",
+    sentence: (_k, d) => `stopped orphaned investigator pid ${text(d.pid)} for ${text(d.issue)}`
+  },
+  {
     kind: "subagent.swept",
     role: "investigator",
     sentence: (_k, d) => `swept ${text(d.count)} interrupted subagent sessions after the restart`

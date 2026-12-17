@@ -1,14 +1,17 @@
 import { after, test } from "node:test";
 import assert from "node:assert/strict";
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { spawn } from "node:child_process";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { FileSubagentSessionStore } from "@future-agi/omega-core";
 
-// Keep the subagent store and prompts out of the repository's .voir/.
+// Keep the subagent store, prompts and worktrees out of the repository's .voir/ and parent folders.
 const stateDir = mkdtempSync(join(tmpdir(), "voir-investigate-state-"));
 process.env.VOIR_STATE_DIR = stateDir;
-const { investigate } = await import("../src/investigate.js");
+process.env.VOIR_WORKTREES = join(stateDir, "worktrees");
+const { investigate, prepareWorktree, sweepStaleSubagents } = await import("../src/investigate.js");
+const { paths } = await import("../src/config.js");
 after(() => rmSync(stateDir, { recursive: true, force: true }));
 
 async function withTempDir<T>(fn: (dir: string) => Promise<T>): Promise<T> {
@@ -112,6 +115,27 @@ test("investigate runs Tirion as a supervised subagent and keeps secrets out of 
   });
 });
 
+function alive(pid: number): boolean {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function waitForPid(file: string, timeoutMs = 5000): Promise<number> {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    if (existsSync(file)) {
+      const pid = Number(readFileSync(file, "utf8").trim());
+      if (Number.isInteger(pid) && pid > 0) return pid;
+    }
+    await new Promise((r) => setTimeout(r, 25));
+  }
+  throw new Error(`pidfile ${file} was not written`);
+}
+
 test("investigate maps a timed-out subagent to timedOut", async () => {
   await withTempDir(async (dir) => {
     const worktree = join(dir, "worktree");
@@ -123,5 +147,58 @@ test("investigate maps a timed-out subagent to timedOut", async () => {
     assert.equal(outcome.tirionExit, null);
     assert.equal(outcome.verdict, undefined);
     assert.ok(Date.now() - started < 4000, "the sleeper is stopped at the injected timeout");
+  });
+});
+
+test("resume cleanup stops a recorded orphaned investigator and leaves unrelated processes alone", async () => {
+  await withTempDir(async (dir) => {
+    const worktree = join(dir, "worktree");
+    mkdirSync(worktree, { recursive: true });
+    const script = join(dir, "fake-tirion.sh");
+    writeFileSync(script, "#!/bin/sh\ntrap 'exit 143' TERM\nwhile true; do sleep 1; done\n");
+    chmodSync(script, 0o755);
+    const orphan = { ...issue, key: "AY-20" };
+    const unrelatedIssue = { ...issue, key: "AY-21" };
+    const unrelated = spawn("sleep", ["60"], { stdio: "ignore" });
+    const pidFile = join(paths.pids, `${orphan.key}.pid`);
+    const unrelatedPidFile = join(paths.pids, `${unrelatedIssue.key}.pid`);
+    let pid: number | undefined;
+    let running: Promise<unknown> | undefined;
+    try {
+      running = investigate(orphan, worktree, { tirion: script, timeoutSec: 60, timeoutMs: 60_000 });
+      pid = await waitForPid(pidFile);
+      assert.ok(alive(pid), "the fake Tirion is running");
+
+      const worktreeDir = join(paths.worktrees, orphan.key);
+      mkdirSync(worktreeDir, { recursive: true });
+      await assert.rejects(prepareWorktree(orphan, "HEAD"), /refusing to reset worktree/);
+
+      mkdirSync(paths.pids, { recursive: true });
+      writeFileSync(unrelatedPidFile, String(unrelated.pid));
+      const events: Array<{ kind: string; data: Record<string, unknown> }> = [];
+      await sweepStaleSubagents({ event: (kind, data = {}) => events.push({ kind, data }) });
+
+      assert.equal(alive(pid), false, "the orphaned investigator is stopped");
+      const killed = events.find((e) => e.kind === "subagent.killed" && e.data.issue === orphan.key);
+      assert.ok(killed, "subagent.killed was logged");
+      assert.equal(killed.data.pid, pid);
+      assert.equal(
+        events.some((e) => e.kind === "subagent.killed" && e.data.issue === unrelatedIssue.key),
+        false
+      );
+      assert.ok(alive(unrelated.pid!), "the unrelated process is left alone");
+      await running;
+    } finally {
+      if (pid !== undefined && alive(pid)) {
+        try {
+          process.kill(pid, "SIGKILL");
+        } catch {}
+      }
+      unrelated.kill("SIGKILL");
+      rmSync(pidFile, { force: true });
+      rmSync(unrelatedPidFile, { force: true });
+      rmSync(join(paths.worktrees, orphan.key), { recursive: true, force: true });
+      if (running) await running.catch(() => {});
+    }
   });
 });

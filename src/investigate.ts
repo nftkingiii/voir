@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import {
   CommandSubagentRunner,
@@ -49,8 +49,79 @@ function subagentSupervisor(): SubagentSupervisor {
   return sharedSupervisor;
 }
 
-/** Marks sessions left running by a killed driver as failed; returns how many were swept. */
-export async function sweepStaleSubagents(): Promise<number> {
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const pidFileFor = (issueKey: string) => join(paths.pids, `${issueKey}.pid`);
+
+function processAlive(pid: number): boolean {
+  if (!Number.isInteger(pid) || pid <= 0) return false;
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (error) {
+    return (error as NodeJS.ErrnoException).code === "EPERM";
+  }
+}
+
+async function commandLineOf(pid: number): Promise<string> {
+  try {
+    return readFileSync(`/proc/${pid}/cmdline`, "utf8").replace(/\0/g, " ").trim();
+  } catch {
+    const result = await run("ps", ["-o", "command=", "-p", String(pid)]);
+    return result.code === 0 ? result.stdout.trim() : "";
+  }
+}
+
+/** A recorded investigator is ours only while its pid is alive and its command line is a Voir Tirion run. */
+async function liveInvestigator(issueKey: string): Promise<{ pid: number; file: string } | undefined> {
+  const file = pidFileFor(issueKey);
+  if (!existsSync(file)) return undefined;
+  const pid = Number(readFileSync(file, "utf8").trim());
+  if (!processAlive(pid)) return undefined;
+  const commandLine = await commandLineOf(pid);
+  if (!commandLine.includes("tirion") || !commandLine.includes(paths.prompts)) return undefined;
+  return { pid, file };
+}
+
+/** SIGTERM, wait up to ten seconds, then SIGKILL a recorded investigator that is still alive. */
+async function stopProcess(pid: number): Promise<void> {
+  try {
+    process.kill(pid, "SIGTERM");
+  } catch {}
+  const deadline = Date.now() + 10_000;
+  while (processAlive(pid) && Date.now() < deadline) await sleep(50);
+  if (processAlive(pid)) {
+    try {
+      process.kill(pid, "SIGKILL");
+    } catch {}
+    const killDeadline = Date.now() + 1_000;
+    while (processAlive(pid) && Date.now() < killDeadline) await sleep(50);
+  }
+}
+
+/** Stops every recorded investigator still alive from a killed driver, logging `subagent.killed` for each. */
+export async function stopOrphanedInvestigators(
+  event: (kind: string, data?: Record<string, unknown>) => void = () => {}
+): Promise<number> {
+  if (!existsSync(paths.pids)) return 0;
+  let killed = 0;
+  for (const name of readdirSync(paths.pids)) {
+    if (!name.endsWith(".pid")) continue;
+    const issue = name.slice(0, -4);
+    const recorded = await liveInvestigator(issue);
+    if (!recorded) continue;
+    await stopProcess(recorded.pid);
+    event("subagent.killed", { pid: recorded.pid, issue });
+    rmSync(recorded.file, { force: true });
+    killed += 1;
+  }
+  return killed;
+}
+
+/** Stops orphaned investigators, then marks sessions left running by a killed driver as failed. */
+export async function sweepStaleSubagents(
+  options: { event?: (kind: string, data?: Record<string, unknown>) => void } = {}
+): Promise<number> {
+  await stopOrphanedInvestigators(options.event);
   const swept = await subagentSupervisor().sweepStaleSessions("Voir restarted while the investigator was running.");
   return swept.length;
 }
@@ -82,6 +153,10 @@ export async function prepareWorktree(issue: SecurityIssue, base: string): Promi
   const dir = worktreeFor(issue);
   mkdirSync(paths.worktrees, { recursive: true });
   if (existsSync(dir)) {
+    const live = await liveInvestigator(issue.key);
+    if (live) {
+      throw new Error(`refusing to reset worktree for ${issue.key}: investigator pid ${live.pid} is still running`);
+    }
     // Left over from an interrupted attempt: start the investigation again from a clean tree.
     await must("git", ["reset", "-q", "--hard", base], { cwd: dir });
     await must("git", ["clean", "-qfdx", "-e", ".pytest_cache"], { cwd: dir });
@@ -130,12 +205,19 @@ export async function investigate(issue: SecurityIssue, dir: string, options: In
   );
   const timeoutSec = options.timeoutSec ?? config.tirionTimeoutSec;
   const timeoutMs = options.timeoutMs ?? (timeoutSec + 60) * 1000;
+  mkdirSync(paths.pids, { recursive: true });
+  const pidFile = pidFileFor(issue.key);
+  rmSync(pidFile, { force: true });
   const profile = createShellSubagentProfile({
     id: "investigator",
     name: "Voir investigator",
     runtime: "shell",
-    command: options.tirion ?? config.tirion,
+    // The pidfile records Tirion's own pid (the shell execs it), for the resumed night to clean up.
+    command: "sh",
     args: [
+      "-c", `echo $$ > "$1"; shift; exec "$@"`,
+      "voir-investigator", pidFile,
+      options.tirion ?? config.tirion,
       "--prompt", `@${promptFile}`,
       "--hooks-config", `@${hooksFile}`,
       "-C", dir,
@@ -167,7 +249,12 @@ export async function investigate(issue: SecurityIssue, dir: string, options: In
     });
     session = await supervisor.wait(started.id);
   } finally {
-    await sandbox.dispose();
+    try {
+      await sandbox.dispose();
+    } finally {
+      const recorded = Number(existsSync(pidFile) ? readFileSync(pidFile, "utf8").trim() : "");
+      if (!processAlive(recorded)) rmSync(pidFile, { force: true });
+    }
   }
   const result = session.result;
   const { tirionExit, timedOut } = outcomeFromSession(session);
