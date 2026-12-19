@@ -1,7 +1,7 @@
 import type { SecurityIssue } from "./sonar.js";
 import { config } from "./config.js";
 
-export const evidenceDir = (issue: SecurityIssue) => `security-review/${issue.key}`;
+export const evidenceDir = (issue: Pick<SecurityIssue, "key">) => `security-review/${issue.key}`;
 
 /** The instructions Tirion gets for one issue. Tirion works alone, unattended, inside a fresh worktree. */
 export function investigationPrompt(issue: SecurityIssue): string {

@@ -102,6 +102,46 @@ const rules: Rule[] = [
   { kind: "ledger.*", role: "publisher", sentence: (k, d) => `ledger ${k.slice(7)} ${text(d.key)}` },
 
   { kind: "step.queue", role: "queue", sentence: (_k, d) => `queued ${text(d.verdict)} for a human (${text(d.issue)})` },
+
+  {
+    kind: "morning.start",
+    role: "morning",
+    sentence: (_k, d) => `morning started in ${text(d.mode)} mode on ${text(d.target)} (${text(d.queued)} queued)`
+  },
+  {
+    kind: "morning.pending",
+    role: "morning",
+    sentence: (_k, d) => `${text(d.issue)} (${text(d.verdict)}) is still waiting for a human`
+  },
+  {
+    kind: "morning.rejected",
+    role: "morning",
+    sentence: (_k, d) =>
+      `${d.dryRun ? "would record the rejection of" : "rejected"} ${text(d.issue)}${text(d.reason) ? `: ${text(d.reason, 100)}` : ""}`
+  },
+  {
+    kind: "morning.landed",
+    role: "morning",
+    sentence: (_k, d) => `${d.dryRun ? "would merge" : "merged"} PR #${text(d.pr)} for ${text(d.issue)}`
+  },
+  {
+    kind: "morning.recorded",
+    role: "morning",
+    sentence: (_k, d) =>
+      `${d.dryRun ? "would record" : "recorded"} SonarQube transition ${text(d.transition)} for ${text(d.issue)}`
+  },
+  { kind: "morning.blocked", role: "morning", sentence: (_k, d) => `${text(d.issue)} blocked: ${text(d.reason, 120)}` },
+  {
+    kind: "morning.skipped",
+    role: "morning",
+    sentence: (_k, d) => `${text(d.issue)} skipped: ${text(d.reason, 120)}`
+  },
+  {
+    kind: "morning.end",
+    role: "morning",
+    sentence: (_k, d) =>
+      `morning ended: ${text(d.landed)} landed, ${text(d.recorded)} recorded, ${text(d.rejected)} rejected, ${text(d.blocked)} blocked, ${text(d.pending)} pending, ${text(d.skipped)} skipped`
+  },
   {
     kind: "report.*",
     role: "reporter",

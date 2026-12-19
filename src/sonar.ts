@@ -19,6 +19,20 @@ async function get(path: string, params: Record<string, string>): Promise<any> {
   return res.json();
 }
 
+async function post(path: string, params: Record<string, string>): Promise<any> {
+  const url = `${config.sonarApi}/${path}`;
+  const headers: Record<string, string> = { "Content-Type": "application/x-www-form-urlencoded" };
+  if (config.sonarToken) headers.Authorization = `Bearer ${config.sonarToken}`;
+  const res = await fetch(url, {
+    method: "POST",
+    headers,
+    body: new URLSearchParams(params),
+    signal: AbortSignal.timeout(30_000)
+  });
+  if (!res.ok) throw new Error(`SonarQube ${path} answered ${res.status}`);
+  return res.json().catch(() => ({}));
+}
+
 const SEVERITY_RANK: Record<string, number> = { BLOCKER: 0, HIGH: 1, MEDIUM: 2, LOW: 3, INFO: 4 };
 
 /** SonarQube severity order: BLOCKER first, unknown severities last. */
@@ -74,4 +88,14 @@ export async function issueClosedOnMain(issueKey: string): Promise<boolean> {
   const data = await get("issues/search", { issues: issueKey, ps: "1" });
   const issue = (data.issues as any[])[0];
   return !issue || !["OPEN", "CONFIRMED"].includes(issue.issueStatus ?? issue.status);
+}
+
+/** Changes a SonarQube issue's status, for example to falsepositive, accept or wontfix. */
+export async function transitionIssue(issueKey: string, transition: string): Promise<void> {
+  await post("issues/do_transition", { issue: issueKey, transition });
+}
+
+/** Adds a comment to a SonarQube issue. */
+export async function addIssueComment(issueKey: string, text: string): Promise<void> {
+  await post("issues/add_comment", { issue: issueKey, text });
 }

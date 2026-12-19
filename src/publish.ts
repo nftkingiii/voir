@@ -1,5 +1,5 @@
 import { config } from "./config.js";
-import { assertPublishable } from "./guard.js";
+import { assertPublishable, assertTargetRepo } from "./guard.js";
 import { branchFor, type Verdict } from "./investigate.js";
 import type { Ledger } from "./ledger.js";
 import { evidenceDir } from "./prompt.js";
@@ -18,6 +18,7 @@ export interface Published {
 }
 
 async function findPr(issue: SecurityIssue): Promise<Published | undefined> {
+  assertTargetRepo(config.targetRepo);
   const out = await must("gh", [
     "pr", "list", "--repo", config.targetRepo, "--state", "all", "--head", branchFor(issue),
     "--json", "number,url,body,headRefOid"
@@ -78,6 +79,7 @@ export async function publish(
         check.finalVerdict === "fix"
           ? `Voir: fix ${issue.rule} in ${issue.file}`
           : `Voir: ${check.finalVerdict.replace("_", " ")} — ${issue.rule} in ${issue.file}`;
+      assertTargetRepo(config.targetRepo);
       const url = await must("gh", [
         "pr", "create", "--repo", config.targetRepo, "--base", config.baseBranch, "--head", branch, "--draft",
         "--title", title, "--body", body(issue, verdict, check)

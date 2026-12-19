@@ -11,6 +11,7 @@
     "check:scaffold": "tsx scripts/check-scaffold.ts",
     "prepack": "npm run check:scaffold",
     "night": "tsx src/night.ts",
+    "morning": "tsx src/morning.ts",
     "test": "tsx --test test/*.test.ts"
   },
   "dependencies": {
