@@ -1,0 +1,66 @@
+05:10:44 CHAOS started driver
+2026-12-18T05:10:52.634Z night.start previousPid= project=nftkingiii_wazo-plugind target=nftkingiii/wazo-plugind
+2026-12-18T05:10:53.351Z night.scan open=16 todo=16
+2026-12-18T05:10:54.648Z triage.done ordered=2 skipped=0 model=auto fallback=false
+2026-12-18T05:10:54.671Z handoff.sent issue=AaKAuL78Iv-L07KNXnBE delivery=voir-handoff-AaKAuL78Iv-L07KNXnBE rank=1
+2026-12-18T05:10:54.685Z handoff.sent issue=AaKAuL9YIv-L07KNXnBF delivery=voir-handoff-AaKAuL9YIv-L07KNXnBF rank=2
+2026-12-18T05:10:54.702Z handoff.claimed issue=AaKAuL78Iv-L07KNXnBE delivery=voir-handoff-AaKAuL78Iv-L07KNXnBE attempt=1 leaseSec=2700
+2026-12-18T05:10:55.058Z step.worktree issue=AaKAuL78Iv-L07KNXnBE
+2026-12-18T05:10:55.103Z step.investigate.start issue=AaKAuL78Iv-L07KNXnBE rule=python:S5443 file=integration_tests/suite/helpers/base.py
+05:11:01 CHAOS killing driver pid 3708175 with SIGKILL (investigator pids: 3708229 )
+05:11:02 CHAOS investigator 3708229 still alive after the driver died
+05:11:02 CHAOS restarting
+2026-12-18T05:11:19.329Z night.resumed previousPid=3708175 project=nftkingiii_wazo-plugind target=nftkingiii/wazo-plugind
+2026-12-18T05:11:20.880Z subagent.killed pid=3708229 issue=AaKAuL78Iv-L07KNXnBE
+2026-12-18T05:11:20.905Z subagent.swept count=1
+2026-12-18T05:11:21.683Z night.scan open=16 todo=14
+2026-12-18T05:11:22.648Z triage.done ordered=2 skipped=0 model=auto fallback=false
+2026-12-18T05:11:22.690Z handoff.sent issue=AaKAuL-IIv-L07KNXnBJ delivery=voir-handoff-AaKAuL-IIv-L07KNXnBJ rank=1
+2026-12-18T05:11:22.706Z handoff.sent issue=AaKAuL9YIv-L07KNXnBH delivery=voir-handoff-AaKAuL9YIv-L07KNXnBH rank=2
+2026-12-18T05:11:22.723Z handoff.claimed issue=AaKAuL78Iv-L07KNXnBE delivery=voir-handoff-AaKAuL78Iv-L07KNXnBE attempt=2 leaseSec=2700
+2026-12-18T05:11:23.661Z step.investigate.start issue=AaKAuL78Iv-L07KNXnBE rule=python:S5443 file=integration_tests/suite/helpers/base.py
+2026-12-18T05:11:43.176Z step.investigate.done issue=AaKAuL78Iv-L07KNXnBE verdict=false_positive tirionExit=0 timedOut=false session=sess_1c4ac26d516618c3 subagent=subagent_session_c6c92512-458c-45f4-b767-741edb9f77be tail=s/base.py:133 is in BaseIntegrationTest.tearDown (lines 132-133) and only calls 
+2026-12-18T05:11:44.506Z step.verify issue=AaKAuL78Iv-L07KNXnBE final=false_positive confirmed=true reason=Voir's own re-run matches the verdict
+2026-12-18T05:11:44.524Z step.publish.skipped issue=AaKAuL78Iv-L07KNXnBE reason=VOIR_NO_PUSH=1 (dry run)
+2026-12-18T05:11:44.550Z ledger.acted key=queue:AaKAuL78Iv-L07KNXnBE issue=AaKAuL78Iv-L07KNXnBE
+2026-12-18T05:11:44.550Z step.queue issue=AaKAuL78Iv-L07KNXnBE request=voir-AaKAuL78Iv-L07KNXnBE verdict=false_positive
+2026-12-18T05:11:44.555Z step.replayed issue=AaKAuL78Iv-L07KNXnBE step=worktree
+2026-12-18T05:11:44.556Z issue.done issue=AaKAuL78Iv-L07KNXnBE status=succeeded summary=Durable task voir/night-20261218-0510:AaKAuL78Iv-L07KNXnBE succeeded across 6 st
+2026-12-18T05:11:44.564Z handoff.acked issue=AaKAuL78Iv-L07KNXnBE delivery=voir-handoff-AaKAuL78Iv-L07KNXnBE status=acknowledged
+2026-12-18T05:11:45.275Z reporter.done model=auto fallback=false chars=313
+2026-12-18T05:11:45.326Z handoff.claimed issue=AaKAuL9YIv-L07KNXnBF delivery=voir-handoff-AaKAuL9YIv-L07KNXnBF attempt=1 leaseSec=2700
+2026-12-18T05:11:45.341Z step.worktree issue=AaKAuL9YIv-L07KNXnBF
+2026-12-18T05:11:45.482Z step.investigate.start issue=AaKAuL9YIv-L07KNXnBF rule=docker:S6470 file=integration_tests/Dockerfile
+2026-12-18T05:12:52.473Z step.investigate.done issue=AaKAuL9YIv-L07KNXnBF verdict=false_positive tirionExit=0 timedOut=false session=sess_1ac4463245e130ba subagent=subagent_session_e7d945bd-9609-4932-8d73-9364569c4f09 tail=stage at Dockerfile:20-26 only copies /opt/venv, ./etc/wazo-plugind and ./templa
+2026-12-18T05:12:53.346Z step.verify issue=AaKAuL9YIv-L07KNXnBF final=false_positive confirmed=true reason=Voir's own re-run matches the verdict
+2026-12-18T05:12:53.362Z step.publish.skipped issue=AaKAuL9YIv-L07KNXnBF reason=VOIR_NO_PUSH=1 (dry run)
+2026-12-18T05:12:53.389Z ledger.acted key=queue:AaKAuL9YIv-L07KNXnBF issue=AaKAuL9YIv-L07KNXnBF
+2026-12-18T05:12:53.389Z step.queue issue=AaKAuL9YIv-L07KNXnBF request=voir-AaKAuL9YIv-L07KNXnBF verdict=false_positive
+2026-12-18T05:12:53.396Z issue.done issue=AaKAuL9YIv-L07KNXnBF status=succeeded summary=Durable task voir/night-20261218-0510:AaKAuL9YIv-L07KNXnBF succeeded across 6 st
+2026-12-18T05:12:53.405Z handoff.acked issue=AaKAuL9YIv-L07KNXnBF delivery=voir-handoff-AaKAuL9YIv-L07KNXnBF status=acknowledged
+2026-12-18T05:12:54.393Z reporter.done model=auto fallback=false chars=312
+2026-12-18T05:12:54.413Z handoff.claimed issue=AaKAuL-IIv-L07KNXnBJ delivery=voir-handoff-AaKAuL-IIv-L07KNXnBJ attempt=1 leaseSec=2700
+2026-12-18T05:12:54.424Z step.worktree issue=AaKAuL-IIv-L07KNXnBJ
+2026-12-18T05:12:54.542Z step.investigate.start issue=AaKAuL-IIv-L07KNXnBJ rule=python:S4502 file=wazo_plugind/http.py
+2026-12-18T05:13:17.439Z step.investigate.done issue=AaKAuL-IIv-L07KNXnBJ verdict=safe tirionExit=0 timedOut=false session=sess_cf5eda4e2432696a subagent=subagent_session_3a80ad13-151b-479e-b213-457f1428d9a2 tail=sk/auth_verifier.py:29-74). Token extraction is header-only: xivo/flask/headers.
+2026-12-18T05:13:18.595Z step.verify issue=AaKAuL-IIv-L07KNXnBJ final=safe confirmed=true reason=Voir's own re-run matches the verdict
+2026-12-18T05:13:18.604Z step.publish.skipped issue=AaKAuL-IIv-L07KNXnBJ reason=VOIR_NO_PUSH=1 (dry run)
+2026-12-18T05:13:18.623Z ledger.acted key=queue:AaKAuL-IIv-L07KNXnBJ issue=AaKAuL-IIv-L07KNXnBJ
+2026-12-18T05:13:18.623Z step.queue issue=AaKAuL-IIv-L07KNXnBJ request=voir-AaKAuL-IIv-L07KNXnBJ verdict=safe
+2026-12-18T05:13:18.629Z issue.done issue=AaKAuL-IIv-L07KNXnBJ status=succeeded summary=Durable task voir/night-20261218-0510:AaKAuL-IIv-L07KNXnBJ succeeded across 6 st
+2026-12-18T05:13:18.636Z handoff.acked issue=AaKAuL-IIv-L07KNXnBJ delivery=voir-handoff-AaKAuL-IIv-L07KNXnBJ status=acknowledged
+2026-12-18T05:13:19.515Z reporter.done model=auto fallback=false chars=313
+2026-12-18T05:13:19.549Z handoff.claimed issue=AaKAuL9YIv-L07KNXnBH delivery=voir-handoff-AaKAuL9YIv-L07KNXnBH attempt=1 leaseSec=2700
+2026-12-18T05:13:19.559Z step.worktree issue=AaKAuL9YIv-L07KNXnBH
+2026-12-18T05:13:19.670Z step.investigate.start issue=AaKAuL9YIv-L07KNXnBH rule=docker:S8541 file=integration_tests/Dockerfile
+2026-12-18T05:13:41.950Z step.investigate.done issue=AaKAuL9YIv-L07KNXnBH verdict=false_positive tirionExit=0 timedOut=false session=sess_bcc47a90146c4e2c subagent=subagent_session_9821b6f4-5da8-495b-b484-a71a4469a2fc tail=ion_tests/Dockerfile:11 runs `python3 -m pip install -e .` after COPYing the rep
+2026-12-18T05:13:42.662Z step.verify issue=AaKAuL9YIv-L07KNXnBH final=false_positive confirmed=true reason=Voir's own re-run matches the verdict
+2026-12-18T05:13:42.673Z step.publish.skipped issue=AaKAuL9YIv-L07KNXnBH reason=VOIR_NO_PUSH=1 (dry run)
+2026-12-18T05:13:42.693Z ledger.acted key=queue:AaKAuL9YIv-L07KNXnBH issue=AaKAuL9YIv-L07KNXnBH
+2026-12-18T05:13:42.693Z step.queue issue=AaKAuL9YIv-L07KNXnBH request=voir-AaKAuL9YIv-L07KNXnBH verdict=false_positive
+2026-12-18T05:13:42.697Z issue.done issue=AaKAuL9YIv-L07KNXnBH status=succeeded summary=Durable task voir/night-20261218-0510:AaKAuL9YIv-L07KNXnBH succeeded across 6 st
+2026-12-18T05:13:42.704Z handoff.acked issue=AaKAuL9YIv-L07KNXnBH delivery=voir-handoff-AaKAuL9YIv-L07KNXnBH status=acknowledged
+2026-12-18T05:13:43.563Z reporter.done model=auto fallback=false chars=321
+2026-12-18T05:13:44.259Z reporter.done model=auto fallback=false chars=359
+2026-12-18T05:13:44.259Z night.end reviewed=4
+05:13:44 CHAOS driver exited with 0

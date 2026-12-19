@@ -1,0 +1,60 @@
+2026-12-18 05:05  crew          night started on nftkingiii_wazo-plugind (nftkingiii/wazo-plugind)
+2026-12-18 05:05  triage        16 open issues to review (16 scanned)
+2026-12-18 05:05  triage        ordered 2 issues, skipped 0 (auto)
+2026-12-18 05:05  triage        handed AaKAuL78Iv-L07KNXnBE to the investigator (rank 1)
+2026-12-18 05:05  triage        handed AaKAuL9YIv-L07KNXnBF to the investigator (rank 2)
+2026-12-18 05:05  investigator  claimed AaKAuL78Iv-L07KNXnBE from the mailbox (attempt 1)
+2026-12-18 05:05  investigator  prepared worktree for AaKAuL78Iv-L07KNXnBE
+2026-12-18 05:05  investigator  integration_tests/suite/helpers/base.py python:S5443 -> investigating
+2026-12-18 05:06  crew          picked up again after pid 3704625: steps replayed from the journal
+2026-12-18 05:06  investigator  swept 1 interrupted subagent sessions after the restart
+2026-12-18 05:06  triage        14 open issues to review (16 scanned)
+2026-12-18 05:06  triage        ordered 2 issues, skipped 0 (auto)
+2026-12-18 05:06  triage        handed AaKAuL-IIv-L07KNXnBJ to the investigator (rank 1)
+2026-12-18 05:06  triage        handed AaKAuL9YIv-L07KNXnBH to the investigator (rank 2)
+2026-12-18 05:06  investigator  claimed AaKAuL78Iv-L07KNXnBE from the mailbox (attempt 2)
+2026-12-18 05:06  investigator  integration_tests/suite/helpers/base.py python:S5443 -> investigating
+2026-12-18 05:06  investigator  AaKAuL78Iv-L07KNXnBE -> verdict false_positive (Tirion exit 0)
+2026-12-18 05:06  verifier      AaKAuL78Iv-L07KNXnBE -> false_positive (confirmed)
+2026-12-18 05:06  publisher     publish skipped for AaKAuL78Iv-L07KNXnBE: VOIR_NO_PUSH=1 (dry run)
+2026-12-18 05:06  publisher     ledger acted queue:AaKAuL78Iv-L07KNXnBE
+2026-12-18 05:06  queue         queued false_positive for a human (AaKAuL78Iv-L07KNXnBE)
+2026-12-18 05:06  crew          picked up again: worktree replayed from the journal
+2026-12-18 05:06  crew          AaKAuL78Iv-L07KNXnBE finished (succeeded)
+2026-12-18 05:06  investigator  acked AaKAuL78Iv-L07KNXnBE in the mailbox
+2026-12-18 05:06  reporter      brief written by the reporter agent (auto)
+2026-12-18 05:06  investigator  claimed AaKAuL9YIv-L07KNXnBF from the mailbox (attempt 1)
+2026-12-18 05:06  investigator  prepared worktree for AaKAuL9YIv-L07KNXnBF
+2026-12-18 05:06  investigator  integration_tests/Dockerfile docker:S6470 -> investigating
+2026-12-18 05:07  investigator  AaKAuL9YIv-L07KNXnBF -> verdict false_positive (Tirion exit 0)
+2026-12-18 05:07  verifier      AaKAuL9YIv-L07KNXnBF -> false_positive (confirmed)
+2026-12-18 05:07  publisher     publish skipped for AaKAuL9YIv-L07KNXnBF: VOIR_NO_PUSH=1 (dry run)
+2026-12-18 05:07  publisher     ledger acted queue:AaKAuL9YIv-L07KNXnBF
+2026-12-18 05:07  queue         queued false_positive for a human (AaKAuL9YIv-L07KNXnBF)
+2026-12-18 05:07  crew          AaKAuL9YIv-L07KNXnBF finished (succeeded)
+2026-12-18 05:07  investigator  acked AaKAuL9YIv-L07KNXnBF in the mailbox
+2026-12-18 05:07  reporter      brief written by the reporter agent (auto)
+2026-12-18 05:07  investigator  claimed AaKAuL-IIv-L07KNXnBJ from the mailbox (attempt 1)
+2026-12-18 05:07  investigator  prepared worktree for AaKAuL-IIv-L07KNXnBJ
+2026-12-18 05:07  investigator  wazo_plugind/http.py python:S4502 -> investigating
+2026-12-18 05:07  investigator  AaKAuL-IIv-L07KNXnBJ -> verdict safe (Tirion exit 0)
+2026-12-18 05:07  verifier      AaKAuL-IIv-L07KNXnBJ -> safe (confirmed)
+2026-12-18 05:07  publisher     publish skipped for AaKAuL-IIv-L07KNXnBJ: VOIR_NO_PUSH=1 (dry run)
+2026-12-18 05:07  publisher     ledger acted queue:AaKAuL-IIv-L07KNXnBJ
+2026-12-18 05:07  queue         queued safe for a human (AaKAuL-IIv-L07KNXnBJ)
+2026-12-18 05:07  crew          AaKAuL-IIv-L07KNXnBJ finished (succeeded)
+2026-12-18 05:07  investigator  acked AaKAuL-IIv-L07KNXnBJ in the mailbox
+2026-12-18 05:07  reporter      brief written by the reporter agent (auto)
+2026-12-18 05:07  investigator  claimed AaKAuL9YIv-L07KNXnBH from the mailbox (attempt 1)
+2026-12-18 05:07  investigator  prepared worktree for AaKAuL9YIv-L07KNXnBH
+2026-12-18 05:07  investigator  integration_tests/Dockerfile docker:S8541 -> investigating
+2026-12-18 05:08  investigator  AaKAuL9YIv-L07KNXnBH -> verdict false_positive (Tirion exit 0)
+2026-12-18 05:08  verifier      AaKAuL9YIv-L07KNXnBH -> false_positive (confirmed)
+2026-12-18 05:08  publisher     publish skipped for AaKAuL9YIv-L07KNXnBH: VOIR_NO_PUSH=1 (dry run)
+2026-12-18 05:08  publisher     ledger acted queue:AaKAuL9YIv-L07KNXnBH
+2026-12-18 05:08  queue         queued false_positive for a human (AaKAuL9YIv-L07KNXnBH)
+2026-12-18 05:08  crew          AaKAuL9YIv-L07KNXnBH finished (succeeded)
+2026-12-18 05:08  investigator  acked AaKAuL9YIv-L07KNXnBH in the mailbox
+2026-12-18 05:08  reporter      brief written by the reporter agent (auto)
+2026-12-18 05:08  reporter      brief written by the reporter agent (auto)
+2026-12-18 05:08  crew          night ended after 4 issues

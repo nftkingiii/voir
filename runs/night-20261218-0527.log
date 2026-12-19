@@ -1,0 +1,284 @@
+2026-12-18 05:27  crew          night started on nftkingiii_wazo-plugind (nftkingiii/wazo-plugind)
+2026-12-18 05:27  triage        15 open issues to review (16 scanned)
+2026-12-18 05:27  triage        ordered 15 issues, skipped 0 (auto)
+2026-12-18 05:27  triage        handed AaKAuL-oIv-L07KNXnBL to the investigator (rank 1)
+2026-12-18 05:27  triage        handed AaKAuL-rIv-L07KNXnBO to the investigator (rank 2)
+2026-12-18 05:27  triage        handed AaKAuL-rIv-L07KNXnBP to the investigator (rank 3)
+2026-12-18 05:27  triage        handed AaKAuL-rIv-L07KNXnBQ to the investigator (rank 4)
+2026-12-18 05:27  triage        handed AaKAuL-rIv-L07KNXnBR to the investigator (rank 5)
+2026-12-18 05:27  triage        handed AaKAuL-rIv-L07KNXnBS to the investigator (rank 6)
+2026-12-18 05:27  triage        handed AaKAuL-rIv-L07KNXnBT to the investigator (rank 7)
+2026-12-18 05:27  triage        handed AaKAuL-rIv-L07KNXnBN to the investigator (rank 8)
+2026-12-18 05:27  triage        handed AaKAuL-rIv-L07KNXnBU to the investigator (rank 9)
+2026-12-18 05:27  triage        handed AaKAuL-qIv-L07KNXnBM to the investigator (rank 10)
+2026-12-18 05:27  triage        handed AaKAuL78Iv-L07KNXnBE to the investigator (rank 11)
+2026-12-18 05:27  triage        handed AaKAuL9YIv-L07KNXnBF to the investigator (rank 12)
+2026-12-18 05:27  triage        handed AaKAuL9YIv-L07KNXnBH to the investigator (rank 13)
+2026-12-18 05:27  triage        handed AaKAuL9YIv-L07KNXnBI to the investigator (rank 14)
+2026-12-18 05:27  triage        handed AaKAuL9YIv-L07KNXnBG to the investigator (rank 15)
+2026-12-18 05:27  investigator  claimed AaKAuL-oIv-L07KNXnBL from the mailbox (attempt 1)
+2026-12-18 05:27  investigator  prepared worktree for AaKAuL-oIv-L07KNXnBL
+2026-12-18 05:27  investigator  wazo_plugind/debian.py python:S5247 -> investigating
+2026-12-18 05:28  investigator  AaKAuL-oIv-L07KNXnBL -> verdict safe (Tirion exit 0)
+2026-12-18 05:28  verifier      AaKAuL-oIv-L07KNXnBL -> safe (confirmed)
+2026-12-18 05:28  publisher     ledger acted publish:AaKAuL-oIv-L07KNXnBL
+2026-12-18 05:28  publisher     opened draft PR #2 for AaKAuL-oIv-L07KNXnBL
+2026-12-18 05:28  publisher     SonarQube on PR #2: gate OK
+2026-12-18 05:28  publisher     ledger acted queue:AaKAuL-oIv-L07KNXnBL
+2026-12-18 05:28  queue         queued safe for a human (AaKAuL-oIv-L07KNXnBL)
+2026-12-18 05:28  crew          AaKAuL-oIv-L07KNXnBL finished (succeeded)
+2026-12-18 05:28  investigator  acked AaKAuL-oIv-L07KNXnBL in the mailbox
+2026-12-18 05:28  reporter      brief written by the reporter agent (auto)
+2026-12-18 05:28  investigator  claimed AaKAuL-rIv-L07KNXnBO from the mailbox (attempt 1)
+2026-12-18 05:28  investigator  prepared worktree for AaKAuL-rIv-L07KNXnBO
+2026-12-18 05:28  investigator  Dockerfile docker:S8541 -> investigating
+2026-12-18 05:29  investigator  AaKAuL-rIv-L07KNXnBO -> verdict false_positive (Tirion exit 0)
+2026-12-18 05:29  verifier      AaKAuL-rIv-L07KNXnBO -> false_positive (confirmed)
+2026-12-18 05:29  publisher     ledger acted publish:AaKAuL-rIv-L07KNXnBO
+2026-12-18 05:29  publisher     opened draft PR #3 for AaKAuL-rIv-L07KNXnBO
+2026-12-18 05:29  publisher     SonarQube on PR #3: gate OK
+2026-12-18 05:29  publisher     ledger acted queue:AaKAuL-rIv-L07KNXnBO
+2026-12-18 05:29  queue         queued false_positive for a human (AaKAuL-rIv-L07KNXnBO)
+2026-12-18 05:29  crew          AaKAuL-rIv-L07KNXnBO finished (succeeded)
+2026-12-18 05:29  investigator  acked AaKAuL-rIv-L07KNXnBO in the mailbox
+2026-12-18 05:29  reporter      brief written by the reporter agent (auto)
+2026-12-18 05:29  investigator  claimed AaKAuL-rIv-L07KNXnBP from the mailbox (attempt 1)
+2026-12-18 05:29  investigator  prepared worktree for AaKAuL-rIv-L07KNXnBP
+2026-12-18 05:29  investigator  Dockerfile docker:S8544 -> investigating
+2026-12-18 05:30  investigator  AaKAuL-rIv-L07KNXnBP -> verdict false_positive (Tirion exit 0)
+2026-12-18 05:30  verifier      AaKAuL-rIv-L07KNXnBP -> false_positive (confirmed)
+2026-12-18 05:30  publisher     ledger acted publish:AaKAuL-rIv-L07KNXnBP
+2026-12-18 05:30  publisher     opened draft PR #4 for AaKAuL-rIv-L07KNXnBP
+2026-12-18 05:31  publisher     SonarQube on PR #4: gate OK
+2026-12-18 05:31  publisher     ledger acted queue:AaKAuL-rIv-L07KNXnBP
+2026-12-18 05:31  queue         queued false_positive for a human (AaKAuL-rIv-L07KNXnBP)
+2026-12-18 05:31  crew          AaKAuL-rIv-L07KNXnBP finished (succeeded)
+2026-12-18 05:31  investigator  acked AaKAuL-rIv-L07KNXnBP in the mailbox
+2026-12-18 05:31  reporter      brief written by the reporter agent (auto)
+2026-12-18 05:31  investigator  claimed AaKAuL-rIv-L07KNXnBQ from the mailbox (attempt 1)
+2026-12-18 05:31  investigator  prepared worktree for AaKAuL-rIv-L07KNXnBQ
+2026-12-18 05:31  investigator  Dockerfile docker:S8541 -> investigating
+2026-12-18 05:31  investigator  AaKAuL-rIv-L07KNXnBQ -> verdict fix (Tirion exit 0)
+2026-12-18 05:31  verifier      AaKAuL-rIv-L07KNXnBQ -> fix (confirmed)
+2026-12-18 05:31  publisher     ledger acted publish:AaKAuL-rIv-L07KNXnBQ
+2026-12-18 05:31  publisher     opened draft PR #5 for AaKAuL-rIv-L07KNXnBQ
+2026-12-18 05:32  publisher     SonarQube on PR #5: gate OK
+2026-12-18 05:32  publisher     ledger acted queue:AaKAuL-rIv-L07KNXnBQ
+2026-12-18 05:32  queue         queued fix for a human (AaKAuL-rIv-L07KNXnBQ)
+2026-12-18 05:32  crew          AaKAuL-rIv-L07KNXnBQ finished (succeeded)
+2026-12-18 05:32  investigator  acked AaKAuL-rIv-L07KNXnBQ in the mailbox
+2026-12-18 05:32  reporter      brief written by the reporter agent (auto)
+2026-12-18 05:32  investigator  claimed AaKAuL-rIv-L07KNXnBR from the mailbox (attempt 1)
+2026-12-18 05:32  investigator  prepared worktree for AaKAuL-rIv-L07KNXnBR
+2026-12-18 05:32  investigator  Dockerfile docker:S8544 -> investigating
+2026-12-18 05:32  investigator  AaKAuL-rIv-L07KNXnBR -> verdict fix (Tirion exit 0)
+2026-12-18 05:33  verifier      AaKAuL-rIv-L07KNXnBR -> fix (confirmed)
+2026-12-18 05:33  publisher     ledger acted publish:AaKAuL-rIv-L07KNXnBR
+2026-12-18 05:33  publisher     opened draft PR #6 for AaKAuL-rIv-L07KNXnBR
+2026-12-18 05:33  publisher     SonarQube on PR #6: gate OK
+2026-12-18 05:33  publisher     ledger acted queue:AaKAuL-rIv-L07KNXnBR
+2026-12-18 05:33  queue         queued fix for a human (AaKAuL-rIv-L07KNXnBR)
+2026-12-18 05:33  crew          AaKAuL-rIv-L07KNXnBR finished (succeeded)
+2026-12-18 05:33  investigator  acked AaKAuL-rIv-L07KNXnBR in the mailbox
+2026-12-18 05:33  reporter      brief written by the reporter agent (auto)
+2026-12-18 05:33  investigator  claimed AaKAuL-rIv-L07KNXnBS from the mailbox (attempt 1)
+2026-12-18 05:33  investigator  prepared worktree for AaKAuL-rIv-L07KNXnBS
+2026-12-18 05:33  investigator  Dockerfile docker:S8541 -> investigating
+2026-12-18 05:33  investigator  AaKAuL-rIv-L07KNXnBS -> verdict none (Tirion exit 1)
+2026-12-18 05:33  verifier      AaKAuL-rIv-L07KNXnBS -> undecided (not confirmed)
+2026-12-18 05:33  publisher     publish skipped for AaKAuL-rIv-L07KNXnBS: undecided: nothing to land
+2026-12-18 05:33  publisher     ledger acted queue:AaKAuL-rIv-L07KNXnBS
+2026-12-18 05:33  queue         queued undecided for a human (AaKAuL-rIv-L07KNXnBS)
+2026-12-18 05:33  crew          AaKAuL-rIv-L07KNXnBS finished (succeeded)
+2026-12-18 05:33  investigator  acked AaKAuL-rIv-L07KNXnBS in the mailbox
+2026-12-18 05:33  reporter      brief written by the reporter agent (auto)
+2026-12-18 05:33  investigator  claimed AaKAuL-rIv-L07KNXnBT from the mailbox (attempt 1)
+2026-12-18 05:33  investigator  prepared worktree for AaKAuL-rIv-L07KNXnBT
+2026-12-18 05:33  investigator  Dockerfile docker:S8544 -> investigating
+2026-12-18 05:34  investigator  AaKAuL-rIv-L07KNXnBT -> verdict fix (Tirion exit 0)
+2026-12-18 05:34  verifier      AaKAuL-rIv-L07KNXnBT -> fix (confirmed)
+2026-12-18 05:34  publisher     ledger acted publish:AaKAuL-rIv-L07KNXnBT
+2026-12-18 05:34  publisher     opened draft PR #7 for AaKAuL-rIv-L07KNXnBT
+2026-12-18 05:34  publisher     SonarQube on PR #7: gate OK
+2026-12-18 05:34  publisher     ledger acted queue:AaKAuL-rIv-L07KNXnBT
+2026-12-18 05:34  queue         queued fix for a human (AaKAuL-rIv-L07KNXnBT)
+2026-12-18 05:34  crew          AaKAuL-rIv-L07KNXnBT finished (succeeded)
+2026-12-18 05:34  investigator  acked AaKAuL-rIv-L07KNXnBT in the mailbox
+2026-12-18 05:34  reporter      brief written by the reporter agent (auto)
+2026-12-18 05:34  investigator  claimed AaKAuL-rIv-L07KNXnBN from the mailbox (attempt 1)
+2026-12-18 05:34  investigator  prepared worktree for AaKAuL-rIv-L07KNXnBN
+2026-12-18 05:34  investigator  Dockerfile docker:S6500 -> investigating
+2026-12-18 05:35  investigator  AaKAuL-rIv-L07KNXnBN -> verdict false_positive (Tirion exit 0)
+2026-12-18 05:35  verifier      AaKAuL-rIv-L07KNXnBN -> false_positive (confirmed)
+2026-12-18 05:35  publisher     ledger acted publish:AaKAuL-rIv-L07KNXnBN
+2026-12-18 05:35  publisher     opened draft PR #8 for AaKAuL-rIv-L07KNXnBN
+2026-12-18 05:35  publisher     SonarQube on PR #8: gate OK
+2026-12-18 05:35  publisher     ledger acted queue:AaKAuL-rIv-L07KNXnBN
+2026-12-18 05:35  queue         queued false_positive for a human (AaKAuL-rIv-L07KNXnBN)
+2026-12-18 05:35  crew          AaKAuL-rIv-L07KNXnBN finished (succeeded)
+2026-12-18 05:35  investigator  acked AaKAuL-rIv-L07KNXnBN in the mailbox
+2026-12-18 05:35  reporter      brief written by the reporter agent (auto)
+2026-12-18 05:35  investigator  claimed AaKAuL-rIv-L07KNXnBU from the mailbox (attempt 1)
+2026-12-18 05:35  investigator  prepared worktree for AaKAuL-rIv-L07KNXnBU
+2026-12-18 05:35  investigator  Dockerfile docker:S6500 -> investigating
+2026-12-18 05:36  investigator  AaKAuL-rIv-L07KNXnBU -> verdict fix (Tirion exit 0)
+2026-12-18 05:36  verifier      AaKAuL-rIv-L07KNXnBU -> fix (confirmed)
+2026-12-18 05:36  publisher     ledger acted publish:AaKAuL-rIv-L07KNXnBU
+2026-12-18 05:36  publisher     opened draft PR #9 for AaKAuL-rIv-L07KNXnBU
+2026-12-18 05:36  publisher     SonarQube on PR #9: gate OK
+2026-12-18 05:36  publisher     ledger acted queue:AaKAuL-rIv-L07KNXnBU
+2026-12-18 05:36  queue         queued fix for a human (AaKAuL-rIv-L07KNXnBU)
+2026-12-18 05:36  crew          AaKAuL-rIv-L07KNXnBU finished (succeeded)
+2026-12-18 05:36  investigator  acked AaKAuL-rIv-L07KNXnBU in the mailbox
+2026-12-18 05:37  reporter      brief written by the reporter agent (auto)
+2026-12-18 05:37  investigator  claimed AaKAuL-qIv-L07KNXnBM from the mailbox (attempt 1)
+2026-12-18 05:37  investigator  prepared worktree for AaKAuL-qIv-L07KNXnBM
+2026-12-18 05:37  investigator  setup.py python:S5332 -> investigating
+2026-12-18 05:37  investigator  AaKAuL-qIv-L07KNXnBM -> verdict false_positive (Tirion exit 0)
+2026-12-18 05:37  verifier      AaKAuL-qIv-L07KNXnBM -> false_positive (confirmed)
+2026-12-18 05:37  publisher     ledger acted publish:AaKAuL-qIv-L07KNXnBM
+2026-12-18 05:37  publisher     opened draft PR #10 for AaKAuL-qIv-L07KNXnBM
+2026-12-18 05:37  publisher     SonarQube on PR #10: gate OK
+2026-12-18 05:37  publisher     ledger acted queue:AaKAuL-qIv-L07KNXnBM
+2026-12-18 05:37  queue         queued false_positive for a human (AaKAuL-qIv-L07KNXnBM)
+2026-12-18 05:37  crew          AaKAuL-qIv-L07KNXnBM finished (succeeded)
+2026-12-18 05:37  investigator  acked AaKAuL-qIv-L07KNXnBM in the mailbox
+2026-12-18 05:37  reporter      brief written by the reporter agent (auto)
+2026-12-18 05:37  investigator  claimed AaKAuL78Iv-L07KNXnBE from the mailbox (attempt 1)
+2026-12-18 05:37  investigator  prepared worktree for AaKAuL78Iv-L07KNXnBE
+2026-12-18 05:37  investigator  integration_tests/suite/helpers/base.py python:S5443 -> investigating
+2026-12-18 05:38  investigator  AaKAuL78Iv-L07KNXnBE -> verdict false_positive (Tirion exit 0)
+2026-12-18 05:38  verifier      AaKAuL78Iv-L07KNXnBE -> false_positive (confirmed)
+2026-12-18 05:38  publisher     ledger acted publish:AaKAuL78Iv-L07KNXnBE
+2026-12-18 05:38  publisher     opened draft PR #11 for AaKAuL78Iv-L07KNXnBE
+2026-12-18 05:38  publisher     SonarQube on PR #11: gate OK
+2026-12-18 05:38  publisher     ledger acted queue:AaKAuL78Iv-L07KNXnBE
+2026-12-18 05:38  queue         queued false_positive for a human (AaKAuL78Iv-L07KNXnBE)
+2026-12-18 05:38  crew          AaKAuL78Iv-L07KNXnBE finished (succeeded)
+2026-12-18 05:38  investigator  acked AaKAuL78Iv-L07KNXnBE in the mailbox
+2026-12-18 05:39  reporter      brief written by the reporter agent (auto)
+2026-12-18 05:39  investigator  claimed AaKAuL9YIv-L07KNXnBF from the mailbox (attempt 1)
+2026-12-18 05:39  investigator  prepared worktree for AaKAuL9YIv-L07KNXnBF
+2026-12-18 05:39  investigator  integration_tests/Dockerfile docker:S6470 -> investigating
+2026-12-18 05:39  investigator  AaKAuL9YIv-L07KNXnBF -> verdict fix (Tirion exit 0)
+2026-12-18 05:39  verifier      AaKAuL9YIv-L07KNXnBF -> fix (confirmed)
+2026-12-18 05:39  publisher     ledger acted publish:AaKAuL9YIv-L07KNXnBF
+2026-12-18 05:39  publisher     opened draft PR #12 for AaKAuL9YIv-L07KNXnBF
+2026-12-18 05:40  publisher     SonarQube on PR #12: gate OK
+2026-12-18 05:40  publisher     ledger acted queue:AaKAuL9YIv-L07KNXnBF
+2026-12-18 05:40  queue         queued fix for a human (AaKAuL9YIv-L07KNXnBF)
+2026-12-18 05:40  crew          AaKAuL9YIv-L07KNXnBF finished (succeeded)
+2026-12-18 05:40  investigator  acked AaKAuL9YIv-L07KNXnBF in the mailbox
+2026-12-18 05:40  reporter      brief written by the reporter agent (auto)
+2026-12-18 05:40  investigator  claimed AaKAuL9YIv-L07KNXnBH from the mailbox (attempt 1)
+2026-12-18 05:40  investigator  prepared worktree for AaKAuL9YIv-L07KNXnBH
+2026-12-18 05:40  investigator  integration_tests/Dockerfile docker:S8541 -> investigating
+2026-12-18 05:41  investigator  AaKAuL9YIv-L07KNXnBH -> verdict fix (Tirion exit 0)
+2026-12-18 05:42  verifier      AaKAuL9YIv-L07KNXnBH -> fix (confirmed)
+2026-12-18 05:42  publisher     ledger acted publish:AaKAuL9YIv-L07KNXnBH
+2026-12-18 05:42  publisher     opened draft PR #13 for AaKAuL9YIv-L07KNXnBH
+2026-12-18 05:42  publisher     SonarQube on PR #13: gate OK
+2026-12-18 05:42  publisher     ledger acted queue:AaKAuL9YIv-L07KNXnBH
+2026-12-18 05:42  queue         queued fix for a human (AaKAuL9YIv-L07KNXnBH)
+2026-12-18 05:42  crew          AaKAuL9YIv-L07KNXnBH finished (succeeded)
+2026-12-18 05:42  investigator  acked AaKAuL9YIv-L07KNXnBH in the mailbox
+2026-12-18 05:42  reporter      brief written by the reporter agent (auto)
+2026-12-18 05:42  investigator  claimed AaKAuL9YIv-L07KNXnBI from the mailbox (attempt 1)
+2026-12-18 05:42  investigator  prepared worktree for AaKAuL9YIv-L07KNXnBI
+2026-12-18 05:42  investigator  integration_tests/Dockerfile docker:S8544 -> investigating
+2026-12-18 05:43  investigator  AaKAuL9YIv-L07KNXnBI -> verdict safe (Tirion exit 0)
+2026-12-18 05:43  verifier      AaKAuL9YIv-L07KNXnBI -> safe (confirmed)
+2026-12-18 05:43  publisher     ledger acted publish:AaKAuL9YIv-L07KNXnBI
+2026-12-18 05:43  publisher     opened draft PR #14 for AaKAuL9YIv-L07KNXnBI
+2026-12-18 05:44  publisher     SonarQube on PR #14: gate OK
+2026-12-18 05:44  publisher     ledger acted queue:AaKAuL9YIv-L07KNXnBI
+2026-12-18 05:44  queue         queued safe for a human (AaKAuL9YIv-L07KNXnBI)
+2026-12-18 05:44  crew          AaKAuL9YIv-L07KNXnBI finished (succeeded)
+2026-12-18 05:44  investigator  acked AaKAuL9YIv-L07KNXnBI in the mailbox
+2026-12-18 05:44  reporter      brief written by the reporter agent (auto)
+2026-12-18 05:44  investigator  claimed AaKAuL9YIv-L07KNXnBG from the mailbox (attempt 1)
+2026-12-18 05:44  investigator  prepared worktree for AaKAuL9YIv-L07KNXnBG
+2026-12-18 05:44  investigator  integration_tests/Dockerfile docker:S6471 -> investigating
+2026-12-18 05:44  investigator  AaKAuL9YIv-L07KNXnBG -> verdict false_positive (Tirion exit 0)
+2026-12-18 05:44  verifier      AaKAuL9YIv-L07KNXnBG -> false_positive (confirmed)
+2026-12-18 05:44  publisher     ledger acted publish:AaKAuL9YIv-L07KNXnBG
+2026-12-18 05:44  publisher     opened draft PR #15 for AaKAuL9YIv-L07KNXnBG
+2026-12-18 05:45  publisher     SonarQube on PR #15: gate OK
+2026-12-18 05:45  publisher     ledger acted queue:AaKAuL9YIv-L07KNXnBG
+2026-12-18 05:45  queue         queued false_positive for a human (AaKAuL9YIv-L07KNXnBG)
+2026-12-18 05:45  crew          AaKAuL9YIv-L07KNXnBG finished (succeeded)
+2026-12-18 05:45  investigator  acked AaKAuL9YIv-L07KNXnBG in the mailbox
+2026-12-18 05:45  reporter      brief written by the reporter agent (auto)
+2026-12-18 05:45  crew          rescan in 10 minutes
+2026-12-18 05:55  triage        0 open issues to review (16 scanned)
+2026-12-18 05:55  crew          rescan in 10 minutes
+2026-12-18 06:05  triage        0 open issues to review (16 scanned)
+2026-12-18 06:05  crew          rescan in 10 minutes
+2026-12-18 06:15  triage        0 open issues to review (16 scanned)
+2026-12-18 06:15  crew          rescan in 10 minutes
+2026-12-18 06:25  triage        0 open issues to review (16 scanned)
+2026-12-18 06:25  crew          rescan in 10 minutes
+2026-12-18 06:35  triage        0 open issues to review (16 scanned)
+2026-12-18 06:35  crew          rescan in 10 minutes
+2026-12-18 06:45  triage        0 open issues to review (16 scanned)
+2026-12-18 06:45  crew          rescan in 10 minutes
+2026-12-18 06:55  triage        0 open issues to review (16 scanned)
+2026-12-18 06:55  crew          rescan in 10 minutes
+2026-12-18 07:05  triage        0 open issues to review (16 scanned)
+2026-12-18 07:05  crew          rescan in 10 minutes
+2026-12-18 07:15  triage        0 open issues to review (16 scanned)
+2026-12-18 07:15  crew          rescan in 10 minutes
+2026-12-18 07:25  triage        0 open issues to review (16 scanned)
+2026-12-18 07:25  crew          rescan in 10 minutes
+2026-12-18 07:35  triage        0 open issues to review (16 scanned)
+2026-12-18 07:35  crew          rescan in 10 minutes
+2026-12-18 07:45  triage        0 open issues to review (16 scanned)
+2026-12-18 07:45  crew          rescan in 10 minutes
+2026-12-18 07:55  triage        0 open issues to review (16 scanned)
+2026-12-18 07:55  crew          rescan in 10 minutes
+2026-12-18 08:05  triage        0 open issues to review (16 scanned)
+2026-12-18 08:05  crew          rescan in 10 minutes
+2026-12-18 08:15  triage        0 open issues to review (16 scanned)
+2026-12-18 08:15  crew          rescan in 10 minutes
+2026-12-18 08:25  triage        0 open issues to review (16 scanned)
+2026-12-18 08:25  crew          rescan in 10 minutes
+2026-12-18 08:35  triage        0 open issues to review (16 scanned)
+2026-12-18 08:35  crew          rescan in 10 minutes
+2026-12-18 08:45  triage        0 open issues to review (16 scanned)
+2026-12-18 08:45  crew          rescan in 10 minutes
+2026-12-18 08:55  triage        0 open issues to review (16 scanned)
+2026-12-18 08:55  crew          rescan in 10 minutes
+2026-12-18 09:05  triage        0 open issues to review (16 scanned)
+2026-12-18 09:05  crew          rescan in 10 minutes
+2026-12-18 09:15  triage        0 open issues to review (16 scanned)
+2026-12-18 09:15  crew          rescan in 10 minutes
+2026-12-18 09:25  triage        0 open issues to review (16 scanned)
+2026-12-18 09:25  crew          rescan in 10 minutes
+2026-12-18 09:35  triage        0 open issues to review (16 scanned)
+2026-12-18 09:35  crew          rescan in 10 minutes
+2026-12-18 09:45  triage        0 open issues to review (16 scanned)
+2026-12-18 09:45  crew          rescan in 10 minutes
+2026-12-18 09:55  triage        0 open issues to review (16 scanned)
+2026-12-18 09:55  crew          rescan in 10 minutes
+2026-12-18 10:05  triage        0 open issues to review (16 scanned)
+2026-12-18 10:05  crew          rescan in 10 minutes
+2026-12-18 10:15  triage        0 open issues to review (16 scanned)
+2026-12-18 10:15  crew          rescan in 10 minutes
+2026-12-18 10:25  triage        0 open issues to review (16 scanned)
+2026-12-18 10:25  crew          rescan in 10 minutes
+2026-12-18 10:35  triage        0 open issues to review (16 scanned)
+2026-12-18 10:35  crew          rescan in 10 minutes
+2026-12-18 10:45  triage        0 open issues to review (16 scanned)
+2026-12-18 10:45  crew          rescan in 10 minutes
+2026-12-18 10:55  triage        0 open issues to review (16 scanned)
+2026-12-18 10:55  crew          rescan in 10 minutes
+2026-12-18 11:05  triage        0 open issues to review (16 scanned)
+2026-12-18 11:05  crew          rescan in 10 minutes
+2026-12-18 11:15  triage        0 open issues to review (16 scanned)
+2026-12-18 11:15  crew          rescan in 10 minutes
+2026-12-18 11:25  triage        0 open issues to review (16 scanned)
+2026-12-18 11:25  crew          rescan in 10 minutes
+2026-12-18 11:35  triage        0 open issues to review (16 scanned)
+2026-12-18 11:35  crew          rescan in 10 minutes
+2026-12-18 11:45  reporter      brief written by the reporter agent (auto)
+2026-12-18 11:45  crew          night ended after 15 issues

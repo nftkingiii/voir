@@ -1,0 +1,29 @@
+2026-12-17 23:14  crew          night started on nftkingiii_wazo-plugind (nftkingiii/wazo-plugind)
+2026-12-17 23:14  triage        16 open issues to review (16 scanned)
+2026-12-17 23:14  triage        ordered 2 issues, skipped 0 (auto)
+2026-12-17 23:14  triage        handed AaKAuL78Iv-L07KNXnBE to the investigator (rank 1)
+2026-12-17 23:14  triage        handed AaKAuL9YIv-L07KNXnBF to the investigator (rank 2)
+2026-12-17 23:14  investigator  claimed AaKAuL78Iv-L07KNXnBE from the mailbox (attempt 1)
+2026-12-17 23:14  investigator  prepared worktree for AaKAuL78Iv-L07KNXnBE
+2026-12-17 23:14  investigator  integration_tests/suite/helpers/base.py python:S5443 -> investigating
+2026-12-17 23:15  investigator  AaKAuL78Iv-L07KNXnBE -> verdict false_positive (Tirion exit 0)
+2026-12-17 23:15  verifier      AaKAuL78Iv-L07KNXnBE -> false_positive (confirmed)
+2026-12-17 23:15  publisher     publish skipped for AaKAuL78Iv-L07KNXnBE: VOIR_NO_PUSH=1 (dry run)
+2026-12-17 23:15  publisher     ledger acted queue:AaKAuL78Iv-L07KNXnBE
+2026-12-17 23:15  queue         queued false_positive for a human (AaKAuL78Iv-L07KNXnBE)
+2026-12-17 23:15  crew          AaKAuL78Iv-L07KNXnBE finished (succeeded)
+2026-12-17 23:15  investigator  acked AaKAuL78Iv-L07KNXnBE in the mailbox
+2026-12-17 23:15  reporter      brief written by the reporter agent (auto)
+2026-12-17 23:15  investigator  claimed AaKAuL9YIv-L07KNXnBF from the mailbox (attempt 1)
+2026-12-17 23:15  investigator  prepared worktree for AaKAuL9YIv-L07KNXnBF
+2026-12-17 23:15  investigator  integration_tests/Dockerfile docker:S6470 -> investigating
+2026-12-17 23:15  investigator  AaKAuL9YIv-L07KNXnBF -> verdict fix (Tirion exit 0)
+2026-12-17 23:15  verifier      AaKAuL9YIv-L07KNXnBF -> fix (confirmed)
+2026-12-17 23:15  publisher     publish skipped for AaKAuL9YIv-L07KNXnBF: VOIR_NO_PUSH=1 (dry run)
+2026-12-17 23:15  publisher     ledger acted queue:AaKAuL9YIv-L07KNXnBF
+2026-12-17 23:15  queue         queued fix for a human (AaKAuL9YIv-L07KNXnBF)
+2026-12-17 23:15  crew          AaKAuL9YIv-L07KNXnBF finished (succeeded)
+2026-12-17 23:15  investigator  acked AaKAuL9YIv-L07KNXnBF in the mailbox
+2026-12-17 23:15  reporter      brief written by the reporter agent (auto)
+2026-12-17 23:15  reporter      brief written by the reporter agent (auto)
+2026-12-17 23:15  crew          night ended after 2 issues

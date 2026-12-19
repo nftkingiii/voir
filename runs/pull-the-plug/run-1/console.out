@@ -1,0 +1,42 @@
+23:14:37 CHAOS started driver
+2026-12-17T23:14:43.520Z night.start previousPid= project=nftkingiii_wazo-plugind target=nftkingiii/wazo-plugind
+2026-12-17T23:14:43.961Z night.scan open=16 todo=16
+2026-12-17T23:14:44.932Z triage.done ordered=2 skipped=0 model=auto fallback=false
+2026-12-17T23:14:44.950Z handoff.sent issue=AaKAuL78Iv-L07KNXnBE delivery=voir-handoff-AaKAuL78Iv-L07KNXnBE rank=1
+2026-12-17T23:14:44.960Z handoff.sent issue=AaKAuL9YIv-L07KNXnBF delivery=voir-handoff-AaKAuL9YIv-L07KNXnBF rank=2
+2026-12-17T23:14:44.969Z handoff.claimed issue=AaKAuL78Iv-L07KNXnBE delivery=voir-handoff-AaKAuL78Iv-L07KNXnBE attempt=1 leaseSec=2700
+2026-12-17T23:14:45.269Z step.worktree issue=AaKAuL78Iv-L07KNXnBE
+2026-12-17T23:14:45.341Z step.investigate.start issue=AaKAuL78Iv-L07KNXnBE rule=python:S5443 file=integration_tests/suite/helpers/base.py
+2026-12-17T23:15:03.452Z step.investigate.done issue=AaKAuL78Iv-L07KNXnBE verdict=false_positive tirionExit=0 timedOut=false session=sess_f34188b8966ae128 subagent=subagent_session_82340554-5e1f-4724-b350-93f7b3f8e559 tail=_plugind code references the helper or the /tmp/results path.", "reasoning": "in
+2026-12-17T23:15:04.256Z step.verify issue=AaKAuL78Iv-L07KNXnBE final=false_positive confirmed=true reason=Voir's own re-run matches the verdict
+2026-12-17T23:15:04.266Z step.publish.skipped issue=AaKAuL78Iv-L07KNXnBE reason=VOIR_NO_PUSH=1 (dry run)
+2026-12-17T23:15:04.287Z ledger.acted key=queue:AaKAuL78Iv-L07KNXnBE issue=AaKAuL78Iv-L07KNXnBE
+2026-12-17T23:15:04.287Z step.queue issue=AaKAuL78Iv-L07KNXnBE request=voir-AaKAuL78Iv-L07KNXnBE verdict=false_positive
+2026-12-17T23:15:04.292Z issue.done issue=AaKAuL78Iv-L07KNXnBE status=succeeded summary=Durable task voir/night-20261217-2314:AaKAuL78Iv-L07KNXnBE succeeded across 6 st
+2026-12-17T23:15:04.298Z handoff.acked issue=AaKAuL78Iv-L07KNXnBE delivery=voir-handoff-AaKAuL78Iv-L07KNXnBE status=acknowledged
+2026-12-17T23:15:05.486Z reporter.done model=auto fallback=false chars=279
+2026-12-17T23:15:05.499Z handoff.claimed issue=AaKAuL9YIv-L07KNXnBF delivery=voir-handoff-AaKAuL9YIv-L07KNXnBF attempt=1 leaseSec=2700
+2026-12-17T23:15:05.504Z step.worktree issue=AaKAuL9YIv-L07KNXnBF
+2026-12-17T23:15:05.551Z step.investigate.start issue=AaKAuL9YIv-L07KNXnBF rule=docker:S6470 file=integration_tests/Dockerfile
+23:15:12 CHAOS killing driver pid {"pid":3639621,"runId":"night-20261217-2314"} with SIGKILL (investigator pids: 3640029 )
+23:15:15 CHAOS investigator 3640029 still alive after the driver died
+23:15:15 CHAOS restarting
+Error: Voir is already running as pid 3639621
+    at claimRun (/home/USER/voir/src/night.ts:42:50)
+    at main (/home/USER/voir/src/night.ts:171:43)
+    at <anonymous> (/home/USER/voir/src/night.ts:258:1)
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)
+23:15:21 CHAOS driver exited with 1
+2026-12-17T23:15:32.067Z step.investigate.done issue=AaKAuL9YIv-L07KNXnBF verdict=fix tirionExit=0 timedOut=false session=sess_b4c411200ac227f8 subagent=subagent_session_174b432b-86a9-4b79-9fd2-7ef863a709df tail=truction from integration_tests/Dockerfile would copy it into the image.",
+  "re
+2026-12-17T23:15:36.880Z step.verify issue=AaKAuL9YIv-L07KNXnBF final=fix confirmed=true reason=Voir's own re-run matches the verdict
+2026-12-17T23:15:36.922Z step.publish.skipped issue=AaKAuL9YIv-L07KNXnBF reason=VOIR_NO_PUSH=1 (dry run)
+2026-12-17T23:15:36.987Z ledger.acted key=queue:AaKAuL9YIv-L07KNXnBF issue=AaKAuL9YIv-L07KNXnBF
+2026-12-17T23:15:36.987Z step.queue issue=AaKAuL9YIv-L07KNXnBF request=voir-AaKAuL9YIv-L07KNXnBF verdict=fix
+2026-12-17T23:15:36.992Z issue.done issue=AaKAuL9YIv-L07KNXnBF status=succeeded summary=Durable task voir/night-20261217-2314:AaKAuL9YIv-L07KNXnBF succeeded across 6 st
+2026-12-17T23:15:36.999Z handoff.acked issue=AaKAuL9YIv-L07KNXnBF delivery=voir-handoff-AaKAuL9YIv-L07KNXnBF status=acknowledged
+2026-12-17T23:15:38.226Z reporter.done model=auto fallback=false chars=321
+2026-12-17T23:15:39.053Z reporter.done model=auto fallback=false chars=321
+2026-12-17T23:15:39.055Z night.end reviewed=2
