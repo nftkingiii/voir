@@ -14,6 +14,13 @@ export interface ReportOptions {
 
 const briefCache = new Map<string, { factsKey: string; brief: ReporterOutcome }>();
 
+/** Human duration: whole minutes under an hour, hours and minutes from an hour up. */
+export function formatDuration(totalMinutes: number): string {
+  const minutes = Math.max(0, Math.round(totalMinutes));
+  if (minutes < 60) return `${minutes} minute${minutes === 1 ? "" : "s"}`;
+  return `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
+}
+
 const verdictWord: Record<string, string> = {
   fix: "Fixed (needs your merge)",
   safe: "Safe as written (needs your sign-off)",
@@ -31,8 +38,11 @@ export async function writeMorningReport(runId: string, options: ReportOptions =
 
   const start = events.find((e) => e.kind === "night.start")?.at ?? events[0]?.at;
   const last = events.at(-1)?.at;
-  const hoursNumber = start && last ? Number(((Date.parse(last) - Date.parse(start)) / 3600_000).toFixed(1)) : 0;
-  const hours = hoursNumber.toFixed(1);
+  const durationMs = start && last ? Math.max(0, Date.parse(last) - Date.parse(start)) : 0;
+  const totalMinutes = Math.round(durationMs / 60_000);
+  const duration = formatDuration(totalMinutes);
+  const durationHours = Math.floor(totalMinutes / 60);
+  const durationMinutes = totalMinutes % 60;
   const resumes = events.filter((e) => e.kind === "night.resumed");
   const replays = events.filter((e) => e.kind === "step.replayed");
   const recovered = events.filter((e) => e.kind === "ledger.recovered");
@@ -57,8 +67,12 @@ export async function writeMorningReport(runId: string, options: ReportOptions =
     .filter((e) => e.analysed && typeof e.pr === "number")
     .map((e) => ({ pr: e.pr as number, gate: String(e.gate ?? "unknown"), newSecurityIssues: Number(e.newSecurityIssues ?? 0) }));
   const confirmed = requests.filter((r) => r.arguments.confirmedByRerun === true).length;
+  const undecidedRequests = requests.filter((r) => r.arguments.verdict === "undecided");
+  const disagreed = new Set(disagreements.map((e) => e.issue));
   const facts: NightFacts = {
-    hours: hoursNumber,
+    duration,
+    durationHours,
+    durationMinutes,
     reviewed: requests.length,
     verdicts: {
       fix: count("fix"),
@@ -67,7 +81,8 @@ export async function writeMorningReport(runId: string, options: ReportOptions =
       undecided: count("undecided")
     },
     confirmed,
-    unconfirmed: requests.length - confirmed,
+    needsYou: undecidedRequests.length,
+    overruled: undecidedRequests.filter((r) => disagreed.has(r.arguments.issueKey)).length,
     prsOpened: requests.filter((r) => r.arguments.pr).length,
     sonar: sonarResults,
     sonarAnalysed: sonarResults.length,
@@ -111,7 +126,7 @@ ${brief.paragraph}
 
 ${briefLabel}
 
-The crew worked for **${hours} hours** on \`${config.projectKey}\` and reviewed **${requests.length}** security issues SonarQube flagged.
+The crew worked for **${duration}** on \`${config.projectKey}\` and reviewed **${requests.length}** security issues SonarQube flagged.
 ${count("fix")} fixed, ${count("safe")} safe as written, ${count("false_positive")} not reachable, ${count("undecided")} left for you.
 Nothing was merged and nothing was changed in SonarQube: every line below is waiting for your yes.
 

@@ -30,6 +30,17 @@ export class Ledger {
     return this.entries[key];
   }
 
+  /** Issue keys whose queue step finished for the given run, read from the existing ledger entries. */
+  finishedIssuesForRun(runId: string): Set<string> {
+    const keys = new Set<string>();
+    for (const [key, entry] of Object.entries(this.entries)) {
+      if (!key.startsWith("queue:") || entry.status !== "done") continue;
+      const result = entry.result as { runId?: unknown } | undefined;
+      if (result && result.runId === runId) keys.add(key.slice("queue:".length));
+    }
+    return keys;
+  }
+
   async once<T>(
     key: string,
     act: () => Promise<T>,

@@ -1,5 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 import {
   FileOmegaDurableTaskJournalStore,
   runOmegaDurableTaskEpoch,
@@ -24,6 +25,38 @@ const arg = (name: string) => {
 };
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const json = (v: unknown) => JSON.parse(JSON.stringify(v ?? null)) as JsonValue;
+
+/** Issue keys whose durable epoch was started for this run, read from the existing journal. */
+export function issuesStartedInRun(runId: string, journalFile = paths.journal): Set<string> {
+  const keys = new Set<string>();
+  if (!existsSync(journalFile)) return keys;
+  const prefix = `${runId}:`;
+  for (const line of readFileSync(journalFile, "utf8").split("\n")) {
+    if (!line.trim()) continue;
+    let record: { epochId?: unknown };
+    try {
+      record = JSON.parse(line) as { epochId?: unknown };
+    } catch {
+      continue;
+    }
+    if (typeof record.epochId === "string" && record.epochId.startsWith(prefix)) {
+      keys.add(record.epochId.slice(prefix.length));
+    }
+  }
+  return keys;
+}
+
+/** Started and finished issue counts for one run: started from the journal, finished from the ledger. */
+export function reviewProgress(
+  runId: string,
+  ledger: Ledger,
+  done: Iterable<string> = [],
+  journalFile = paths.journal
+): { started: number; reviewed: number } {
+  const finished = ledger.finishedIssuesForRun(runId);
+  for (const key of done) finished.add(key);
+  return { started: issuesStartedInRun(runId, journalFile).size, reviewed: finished.size };
+}
 
 /** One night = one run id. A restart picks the unfinished night up again instead of starting a new one. */
 function claimRun(): { runId: string; resumed: boolean; previousPid?: number } {
@@ -184,6 +217,8 @@ async function main() {
   const mailbox = new CrewMailbox({ event: (kind, data) => log.event(kind, data) });
   let takeOverSteps = resumed;
   let takeOverClaims = resumed;
+  let limitReached = false;
+  const progress = () => reviewProgress(runId, ledger, doneThisRun);
   const shutdown = (signal: string) => {
     log.event("night.signal", { signal });
     process.exit(130);
@@ -192,6 +227,11 @@ async function main() {
   process.on("SIGINT", () => shutdown("SIGINT"));
 
   do {
+    const beforeScan = progress();
+    if (limit && beforeScan.reviewed >= limit) {
+      limitReached = true;
+      break;
+    }
     let issues = await openSecurityIssues();
     if (only) issues = issues.filter((i) => i.key === only);
     const byKey = new Map(issues.map((i) => [i.key, i]));
@@ -202,7 +242,8 @@ async function main() {
       todo.push(issue);
     }
     log.event("night.scan", { open: issues.length, todo: todo.length });
-    const fresh = limit ? todo.slice(0, limit) : todo;
+    const remaining = limit ? Math.max(0, limit - beforeScan.started) : todo.length;
+    const fresh = limit ? todo.slice(0, remaining) : todo;
     if (fresh.length > 0) {
       const triaged = await triageIssues(fresh, { event: (kind, data) => log.event(kind, data) });
       let rank = 0;
@@ -214,6 +255,13 @@ async function main() {
     }
     let base = "";
     for (;;) {
+      if (limit) {
+        const now = progress();
+        if (now.reviewed >= limit || (now.started >= limit && now.reviewed >= now.started)) {
+          limitReached = true;
+          break;
+        }
+      }
       const claim = await mailbox.claimNext(config.tirionTimeoutSec + 1200, {
         takeOver: takeOverClaims,
         ...(only ? { taskId: only } : {})
@@ -244,18 +292,23 @@ async function main() {
       await writeMorningReport(runId, { event: (kind, data) => log.event(kind, data) });
       if (hours && Date.now() > deadline) break;
     }
+    if (limitReached) break;
     takeOverClaims = false;
     if (!hours || Date.now() > deadline) break;
     log.event("night.idle", { next: "rescan in 10 minutes" });
     await sleep(600_000);
   } while (Date.now() < deadline);
 
+  if (limitReached) log.event("night.limit", { limit, reviewed: progress().reviewed });
   await writeMorningReport(runId, { final: true, event: (kind, data) => log.event(kind, data) });
   log.event("night.end", { reviewed: doneThisRun.size });
   rmSync(join(config.stateDir, "night.pid"), { force: true });
 }
 
-main().catch((e) => {
-  console.error(e);
-  process.exit(1);
-});
+const isMain = process.argv[1] !== undefined && import.meta.url === pathToFileURL(resolve(process.argv[1])).href;
+if (isMain) {
+  main().catch((e) => {
+    console.error(e);
+    process.exit(1);
+  });
+}

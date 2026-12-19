@@ -22,6 +22,11 @@ const rules: Rule[] = [
   { kind: "night.start", role: "crew", sentence: (_k, d) => `night started on ${text(d.project)} (${text(d.target)})` },
   { kind: "night.idle", role: "crew", sentence: (_k, d) => text(d.next, 120) || "night idle" },
   { kind: "night.end", role: "crew", sentence: (_k, d) => `night ended after ${text(d.reviewed)} issues` },
+  {
+    kind: "night.limit",
+    role: "crew",
+    sentence: (_k, d) => `night stopped at the limit of ${text(d.limit)} issues (${text(d.reviewed)} reviewed)`
+  },
   { kind: "night.*", role: "crew", sentence: (k) => k },
 
   {

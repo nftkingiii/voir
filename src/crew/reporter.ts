@@ -5,11 +5,17 @@ export type ReporterEvent = (kind: string, data?: Record<string, unknown>) => vo
 
 /** The facts JSON the morning report hands to the reporter agent. */
 export interface NightFacts {
-  hours: number;
+  /** Human-readable duration: "3 minutes" under an hour, "6 h 18 min" from an hour up. */
+  duration: string;
+  durationHours: number;
+  durationMinutes: number;
   reviewed: number;
   verdicts: { fix: number; safe: number; false_positive: number; undecided: number };
   confirmed: number;
-  unconfirmed: number;
+  /** Distinct issues waiting on a human decision that Voir could not settle. */
+  needsYou: number;
+  /** Subset of needsYou: undecided because Voir's re-run disagreed with Tirion. */
+  overruled: number;
   prsOpened: number;
   sonar: Array<{ pr: number; gate: string; newSecurityIssues: number }>;
   sonarAnalysed: number;
@@ -36,7 +42,8 @@ const BRIEF_OUTPUT: JsonObject = {
 const INSTRUCTIONS = `You are the reporter of Voir, an overnight security review crew.
 Write "The night in brief": 3 to 5 plain sentences for the engineer who wakes up to the morning report.
 Rules:
-- Be honest about what went wrong first: errors, gave-ups, restarts, model fallbacks, failed SonarQube gates, unconfirmed verdicts.
+- Be honest about what went wrong first: errors, gave-ups, restarts, model fallbacks, failed SonarQube gates.
+- When issues need a human decision, state needsYou and overruled as one group, for example "1 issue needs you: Voir's re-run overruled Tirion's verdict." overruled is part of needsYou, not extra: never add them or describe them as separate items.
 - Use no hype and no selling adjectives.
 - Use only numbers that appear in the facts JSON. Never invent or calculate a number.
 - Keep the paragraph to ${BRIEF_MAX} characters or fewer.
@@ -56,7 +63,23 @@ function collectNumbers(value: unknown, out: Set<number>): void {
   }
 }
 
-/** Code-side validation: 600 characters or fewer, and every number appears among the facts' values. */
+const wordNumbers: Record<string, number> = {
+  zero: 0,
+  one: 1,
+  two: 2,
+  three: 3,
+  four: 4,
+  five: 5,
+  six: 6,
+  seven: 7,
+  eight: 8,
+  nine: 9,
+  ten: 10,
+  eleven: 11,
+  twelve: 12
+};
+
+/** Code-side validation: 600 characters or fewer, every number appears among the facts' values, and any "N issues need ..." total matches needsYou. */
 export function validateBrief(paragraph: string, facts: NightFacts): string {
   const cleaned = paragraph.trim();
   if (cleaned.length === 0) throw new Error("reporter paragraph is empty");
@@ -70,6 +93,13 @@ export function validateBrief(paragraph: string, facts: NightFacts): string {
       throw new Error(`reporter paragraph uses number ${token} that is not in the facts`);
     }
   }
+  for (const match of cleaned.matchAll(/\b(\d+(?:\.\d+)?|[a-z]+)\s+(?:items?|issues?|findings?)\s+need(?:s)?\b/gi)) {
+    const raw = match[1].toLowerCase();
+    const total = wordNumbers[raw] ?? (Number.isFinite(Number(raw)) ? Number(raw) : undefined);
+    if (total !== undefined && total !== facts.needsYou) {
+      throw new Error(`reporter paragraph says "${match[0]}" but needsYou is ${facts.needsYou}`);
+    }
+  }
   return cleaned;
 }
 
@@ -80,16 +110,21 @@ export function fallbackBrief(facts: NightFacts): string {
   if (facts.gaveUp > 0) problems.push(`${facts.gaveUp} gave up`);
   if (facts.resumes > 0) problems.push(`${facts.resumes} restarts`);
   if (facts.fallbacks > 0) problems.push(`${facts.fallbacks} model fallbacks`);
-  if (facts.unconfirmed > 0) problems.push(`${facts.unconfirmed} unconfirmed verdicts`);
   const lead = problems.length
     ? `What went wrong first: ${problems.join(", ")}.`
-    : "Nothing went wrong in the log: no errors, gave-ups, restarts, model fallbacks or unconfirmed verdicts.";
+    : "Nothing went wrong in the log: no errors, gave-ups, restarts or model fallbacks.";
+  const needsYou =
+    facts.needsYou === 0
+      ? "No issues need you."
+      : facts.overruled === 0
+        ? `${facts.needsYou} ${facts.needsYou === 1 ? "issue needs" : "issues need"} you.`
+        : `${facts.needsYou} ${facts.needsYou === 1 ? "issue needs" : "issues need"} you: Voir's re-run overruled Tirion's verdict${facts.overruled === facts.needsYou ? "" : ` on ${facts.overruled} of them`}.`;
   const prs = facts.prsOpened === 0 ? "No pull requests were opened." : `${facts.prsOpened} pull requests were opened.`;
   const sonar =
     facts.sonarAnalysed === 0
       ? "No SonarQube pull request gate results were recorded."
       : `SonarQube analysed ${facts.sonarAnalysed} pull requests: ${facts.sonarPassed} passed the gate and ${facts.sonarFailed} did not, with ${facts.sonarNewSecurityIssues} new security issues.`;
-  return `${lead} Voir reviewed ${facts.reviewed} issues in ${facts.hours} hours: ${facts.verdicts.fix} fixed, ${facts.verdicts.safe} safe, ${facts.verdicts.false_positive} not reachable, ${facts.verdicts.undecided} undecided. ${facts.confirmed} confirmed by re-run and ${facts.unconfirmed} unconfirmed. ${prs} ${sonar} Replays: ${facts.replays}. Model fallbacks: ${facts.fallbacks}.`;
+  return `${lead} ${needsYou} Voir reviewed ${facts.reviewed} issues in ${facts.duration}: ${facts.verdicts.fix} fixed, ${facts.verdicts.safe} safe, ${facts.verdicts.false_positive} not reachable, ${facts.verdicts.undecided} undecided. ${facts.confirmed} confirmed by re-run. ${prs} ${sonar} Replays: ${facts.replays}. Model fallbacks: ${facts.fallbacks}.`;
 }
 
 export interface ReporterOutcome {
