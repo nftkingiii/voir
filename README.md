@@ -4,7 +4,7 @@ Voir is an overnight agent crew for security review. It takes the security issue
 
 Built for the Night Shift hackathon (WeMakeDevs) with **Tirion**, **Omega** and **SonarQube Cloud**.
 
-- Demo video: _add the YouTube link here_
+- Demo video: https://youtu.be/ArEysHT1Ll8
 - SonarQube Cloud project: https://sonarcloud.io/project/overview?id=nftkingiii_wazo-plugind
 - Target repository (the fork Voir works on): https://github.com/nftkingiii/wazo-plugind, a fork of the open-source [wazo-platform/wazo-plugind](https://github.com/wazo-platform/wazo-plugind)
 - Run logs and morning reports: [`runs/`](runs/)
